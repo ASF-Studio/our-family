@@ -333,7 +333,7 @@ function toast(text,err){
  const t=$("toast");
  t.textContent=text;t.className=err?"err":"";
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>t.classList.add("hidden"),3500);
+ toastTimer=setTimeout(()=>t.classList.add("hidden"),2200);
 }
 
 /* نافذة تأكيد خاصة (confirm الافتراضي يُحظر في بعض البيئات فيعيد false بصمت) */
@@ -351,7 +351,6 @@ function ask(text){
 const DB_KEY="family_bank_db";
 let DB=null;
 function dbInit(){
- if(DB)return DB;
  try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
  if(!DB||!DB.users){
   DB={users:{
@@ -371,7 +370,6 @@ const r3=n=>Math.round(n*1000)/1000;
 const pub=u=>({username:u.username,display_name:u.display_name,balance:u.balance,points:u.points,is_blocked:u.is_blocked});
 
 async function api(action,data={}){
- await new Promise(r=>setTimeout(r,250));
  const d=dbInit();
  const fail=m=>{throw Error(m)};
  const sess=d.sessions[token];
@@ -494,9 +492,9 @@ function closeOp(){
 async function run(title,text,okTitle,okText,fn){
  if(busy)return false;
  busy=true;
- showOp(title,text);
- try{await fn();opSuccess(okTitle,okText);return true}
- catch(e){closeOp();toast(e.message||"حدث خطأ",true);return false}
+ try{await fn();toast("✓ "+okText);return true}
+ catch(e){toast(e.message||"حدث خطأ",true);return false}
+ finally{busy=false}
 }
 
 /* ---------- التنقل ---------- */
@@ -741,11 +739,12 @@ $("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
 
 /* ---------- فتح الجلسة المحفوظة ---------- */
 if(token&&role){
- busy=true;
- showOp("جاري فتح الحساب","جاري تحميل بياناتك...");
- load().then(()=>{opSuccess("تم الدخول","تم تحميل بيانات الحساب بنجاح.")})
- .catch(e=>{closeOp();clearSession();toast(e.message||"تعذر فتح الحساب، سجّل الدخول من جديد",true)});
+ load().catch(e=>{clearSession();toast(e.message||"تعذر فتح الحساب، سجّل الدخول من جديد",true)});
 }
+/* تحديث تلقائي لحظي عند تغيّر البيانات من نافذة أخرى */
+window.addEventListener("storage",e=>{
+ if(e.key===DB_KEY&&token&&role&&!$("app").classList.contains("hidden"))load().catch(()=>{});
+});
 })();
 </script>
 </body>
