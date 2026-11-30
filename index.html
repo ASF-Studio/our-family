@@ -2,120 +2,183 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بنك العائلة</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f7f5;color:#202923;font-family:Tahoma,Arial}
-header{background:white;padding:18px 5%;border-bottom:1px solid #e5ebe7;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold;color:#176b45}
-.wrap{max-width:850px;margin:22px auto;padding:0 14px}
-.panel{background:white;border:1px solid #e5ebe7;border-radius:17px;padding:19px;margin-bottom:16px}
-h2{font-size:20px;margin:0 0 17px}
-h3{font-size:16px;margin:0 0 12px}
-.muted{font-size:13px;color:#77827b}
-input,select{font:inherit}
-input,select{width:100%;padding:13px;border:1px solid #dfe7e1;border-radius:10px;margin:8px 0 12px;background:white;color:#202923}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 15px}
+:root{--g:#176b45;--g2:#0f4f33;--bg:#f3f6f4;--card:#fff;--line:#e2eae5;--ink:#1d2822;--mut:#6f7c74;--soft:#e9f4ed;--red:#c83f45;--redbg:#fff0f0;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:14px 5%;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;color:var(--g);display:flex;align-items:center;gap:8px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
+.wrap{max-width:860px;margin:20px auto;padding:0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 2px #0000000a}
+h2{font-size:20px;margin:0 0 16px}
+h3{font-size:16px;margin:0 0 10px}
+label{font-size:14px;color:var(--mut)}
+.muted{font-size:13px;color:var(--mut)}
+input,select,button{font:inherit}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;margin:7px 0 12px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #176b4522}
+button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;transition:transform .12s,background .15s,box-shadow .15s,opacity .15s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #0000001a}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button:focus-visible{outline:3px solid #176b4555;outline-offset:2px}
 button:disabled{opacity:.55;cursor:not-allowed}
-.btn{background:#176b45;color:white;font-weight:bold}
-.light{background:#edf5f0;color:#176b45}
-.danger{background:#fff0f0;color:#c83f45}
+.btn{background:var(--g);color:#fff;font-weight:bold}
+.btn:hover:not(:disabled){background:var(--g2)}
+.light{background:var(--soft);color:var(--g)}
+.danger{background:var(--redbg);color:var(--red)}
+.full{width:100%}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stats{display:flex;flex-direction:column;gap:12px}
-.stat{padding:20px;border:1px solid #e5ebe7;border-radius:14px;background:#fff}
-.stat span{display:block;color:#77827b;font-size:15px;margin-bottom:9px}
-.stat strong{font-size:29px;color:#176b45}
-.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
-.tab{white-space:nowrap;background:white;border:1px solid #e5ebe7}
-.tab.active{background:#176b45;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.stat span{display:block;color:var(--mut);font-size:14px;margin-bottom:8px}
+.stat strong{font-size:26px;color:var(--g);word-break:break-word}
+.stat.main{background:linear-gradient(135deg,var(--g),var(--g2));border:0}
+.stat.main span{color:#cfeadc}.stat.main strong{color:#fff}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.tab.active{background:var(--g);color:#fff;border-color:var(--g)}
 .hidden{display:none!important}
-.category{border:1px solid #e5ebe7;border-radius:14px;padding:14px;margin:12px 0;background:#fff}
-.category-title{font-size:17px;font-weight:bold;margin-bottom:9px}
-.category input{margin-bottom:7px}
-.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
-.admin-box{border:1px solid #e5ebe7;border-radius:15px;padding:14px;background:#fff;min-width:0;display:flex;flex-direction:column;justify-content:space-between;min-height:190px}
-.admin-box h3{font-size:16px;min-height:38px}
+.category{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;transition:box-shadow .2s,border-color .2s}
+.category:hover{border-color:#bcd6c6;box-shadow:0 4px 14px #176b4512}
+.category-title{font-size:17px;font-weight:bold;margin-bottom:6px}
+.store-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.admin-box{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;min-width:0;display:flex;flex-direction:column;justify-content:space-between;min-height:190px}
+.admin-box h3{min-height:30px}
 .admin-box input,.admin-box select{margin:8px 0}
 .admin-box button{width:100%;margin-top:auto}
-.account{padding:14px;border:1px solid #e5ebe7;border-radius:12px;margin:10px 0}
-.message{padding:12px;border-radius:10px;margin-top:10px;background:#eaf7ee;color:#176b45}
-.error{background:#fff0f0;color:#b52e35}
-.notice{background:#f0f7f2;color:#176b45;padding:13px;border-radius:11px;margin:12px 0}
+.account{padding:16px;border:1px solid var(--line);border-radius:13px;margin:10px 0}
+.account p{margin:4px 0}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--g);margin-inline-start:8px}
+.badge.off{background:var(--redbg);color:var(--red)}
+.message{padding:12px;border-radius:10px;margin-top:10px;background:#eaf7ee;color:var(--g);animation:pop .2s}
+.error{background:var(--redbg);color:#b52e35}
+.notice{background:#f0f7f2;color:var(--g);padding:13px;border-radius:11px;margin:12px 0}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
 .point-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
-.point-btn{background:#edf5f0;color:#176b45;border:1px solid #dcebe1;font-weight:bold}
-.point-btn.active{background:#176b45;color:white}
-.convert-preview{padding:17px;border:1px solid #e5ebe7;border-radius:13px;margin:15px 0}
-.convert-preview span{display:block;color:#77827b;margin-bottom:8px}
-.convert-preview strong{font-size:25px;color:#176b45}
-#operationOverlay{position:fixed;inset:0;background:rgba(20,35,27,.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
-.operation-card{background:white;border-radius:18px;padding:28px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 15px 50px #0002}
-.loader{width:43px;height:43px;border:4px solid #e3eee7;border-top-color:#176b45;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 18px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.success-mark{width:48px;height:48px;border-radius:50%;background:#e5f5e9;color:#176b45;font-size:30px;font-weight:bold;display:flex;align-items:center;justify-content:center;margin:0 auto 15px}
-.operation-card h3{font-size:19px;margin:0 0 10px}
-.operation-card p{color:#77827b;font-size:14px;margin:0 0 17px}
+.point-btn{background:var(--soft);color:var(--g);border:1px solid #d5e8dc;font-weight:bold}
+.point-btn.active{background:var(--g);color:#fff}
+.convert-preview{padding:17px;border:1px solid var(--line);border-radius:13px;margin:15px 0}
+.convert-preview span{display:block;color:var(--mut);margin-bottom:6px}
+.convert-preview strong{font-size:25px;color:var(--g)}
+.ov{position:fixed;inset:0;background:rgba(20,35,27,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
+.card{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 15px 50px #0003;animation:pop .2s}
+.card h3{font-size:19px;margin:0 0 8px}
+.card p{color:var(--mut);font-size:14px;margin:0 0 16px}
+.row{display:flex;gap:10px}.row button{flex:1}
+.loader{width:43px;height:43px;border:4px solid #e3eee7;border-top-color:var(--g);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+.ok{width:48px;height:48px;border-radius:50%;background:#e5f5e9;color:var(--g);font-size:28px;font-weight:bold;display:grid;place-items:center;margin:0 auto 14px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#202923;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;max-width:90%;font-size:14px;animation:pop .2s}
+#toast.err{background:#b52e35}
 .money-input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:550px){
- .grid{grid-template-columns:1fr}
- .stat strong{font-size:26px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+@media(max-width:640px){
+ .stats,.grid,.store-grid{grid-template-columns:1fr}
+ .stat strong{font-size:24px}
  .admin-box{min-height:180px;padding:11px}
  .admin-grid{gap:9px}
- .point-buttons{grid-template-columns:repeat(3,1fr)}
 }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== خلفية وزخارف ===== */
+body{background:linear-gradient(160deg,#eaf5ee 0%,#f6f9f7 45%,#e6f1f6 100%);background-attachment:fixed;position:relative;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg span{position:absolute;display:block}
+.bg .c1{width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7fd1a3,#176b4533);top:-120px;right:-100px;opacity:.55;animation:float 14s ease-in-out infinite}
+.bg .c2{width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd88a,#ffb84d22);bottom:-90px;left:-70px;opacity:.55;animation:float 17s ease-in-out infinite reverse}
+.bg .c3{width:150px;height:150px;border-radius:38% 62% 55% 45%;background:linear-gradient(135deg,#9fd8f0,#5aa9d633);top:42%;left:-50px;opacity:.5;animation:float 20s ease-in-out infinite}
+.bg .c4{width:90px;height:90px;border-radius:24px;border:3px solid #176b4526;top:18%;left:12%;transform:rotate(18deg);animation:spinSlow 40s linear infinite}
+.bg .c5{width:60px;height:60px;border-radius:50%;border:3px dashed #e0a43a55;bottom:22%;right:9%;animation:spinSlow 50s linear infinite reverse}
+.bg .dots{inset:0;background-image:radial-gradient(#176b4518 1.4px,transparent 1.5px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+header,.wrap{position:relative;z-index:1}
+header{position:sticky;z-index:50;box-shadow:0 4px 20px #176b4510}
+.logo i{background:linear-gradient(135deg,#22a066,#0f4f33);box-shadow:0 4px 10px #176b4540}
+.panel{background:rgba(255,255,255,.88);backdrop-filter:blur(6px);box-shadow:0 8px 28px #176b450d,0 1px 2px #0000000a}
+#login{border-top:5px solid var(--g);text-align:start}
+#login h2::before{content:"🏦";display:block;font-size:42px;margin-bottom:6px}
+.stat{transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 8px 20px #176b4518}
+.stat.main{background:linear-gradient(135deg,#1f8a5a,#0f4f33);position:relative;overflow:hidden}
+.stat.main::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff1a;left:-30px;bottom:-50px}
+.stat:not(.main)::before{content:"";display:block;width:34px;height:4px;border-radius:4px;background:var(--g);margin-bottom:10px;opacity:.5}
+.category-title{display:flex;align-items:center;gap:6px}
+.category{border-top:3px solid #bcd6c6}
+.tab{border-radius:99px;padding:10px 18px}
+h2{display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+#login h2::after{display:none}
+.account{background:linear-gradient(135deg,#fff,#f4faf6)}
+@keyframes float{50%{transform:translate(18px,26px) scale(1.06)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><span class="dots"></span><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span><span class="c5"></span></div>
 
-<div id="operationOverlay" class="hidden">
- <div class="operation-card">
+<div id="operationOverlay" class="ov hidden" role="alertdialog" aria-live="polite">
+ <div class="card">
   <div id="operationLoader" class="loader"></div>
-  <div id="operationSuccess" class="success-mark hidden">✓</div>
+  <div id="operationSuccess" class="ok hidden">✓</div>
   <h3 id="operationTitle">جاري تنفيذ العملية</h3>
   <p id="operationText">يرجى الانتظار...</p>
-  <button id="operationClose" class="btn hidden" style="width:100%" onclick="closeOperation()">حسنًا</button>
+  <button id="operationClose" class="btn full hidden" data-act="closeOp">حسنًا</button>
+ </div>
+</div>
+
+<div id="confirmOv" class="ov hidden" role="dialog">
+ <div class="card">
+  <h3>تأكيد</h3>
+  <p id="cfText"></p>
+  <div class="row"><button id="cfYes" class="btn">تأكيد</button><button id="cfNo" class="light">إلغاء</button></div>
  </div>
 </div>
 
 <header>
- <div class="logo">بنك العائلة</div>
- <button id="logoutBtn" class="light hidden" onclick="logout()">خروج</button>
+ <div class="logo"><i>🏦</i>بنك العائلة</div>
+ <button id="logoutBtn" class="light hidden" data-act="logout">خروج</button>
 </header>
 
-<div id="login" class="panel wrap" style="max-width:400px;margin-top:55px">
+<div id="login" class="panel wrap" style="max-width:400px;margin-top:50px">
  <h2 style="text-align:center">تسجيل الدخول</h2>
- <label>نوع الحساب</label>
- <select id="loginType" onchange="document.getElementById('userBox').classList.toggle('hidden',this.value==='admin')">
+ <label for="loginType">نوع الحساب</label>
+ <select id="loginType">
   <option value="user">فرد من العائلة</option>
   <option value="admin">ماما</option>
  </select>
  <div id="userBox">
-  <label>الحساب</label>
+  <label for="username">الحساب</label>
   <select id="username">
    <option value="azooz">عزوز</option>
    <option value="sahab">سحاب</option>
   </select>
  </div>
- <label>الرقم السري</label>
- <input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري">
- <button id="loginBtn" class="btn" style="width:100%" onclick="login()">دخول</button>
+ <label for="pin">الرقم السري</label>
+ <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرقم السري">
+ <button id="loginBtn" class="btn full" data-act="login">دخول</button>
  <div id="loginMsg"></div>
 </div>
 
 <div id="app" class="wrap hidden">
  <div class="tabs" id="userTabs">
-  <button class="tab active" onclick="tab('home',this)">الرئيسية</button>
-  <button class="tab" onclick="tab('transfer',this)">تحويل</button>
-  <button class="tab" onclick="tab('convert',this)">تحويل النقاط</button>
-  <button class="tab" onclick="tab('store',this)">المتجر</button>
-  <button class="tab" onclick="tab('settings',this)">الإعدادات</button>
+  <button class="tab active" data-act="tab" data-arg="home">الرئيسية</button>
+  <button class="tab" data-act="tab" data-arg="transfer">تحويل</button>
+  <button class="tab" data-act="tab" data-arg="convert">تحويل النقاط</button>
+  <button class="tab" data-act="tab" data-arg="store">المتجر</button>
+  <button class="tab" data-act="tab" data-arg="settings">الإعدادات</button>
  </div>
 
  <div id="home" class="panel">
   <h2>حسابي</h2>
   <div class="stats">
    <div class="stat"><span>اسم الحساب</span><strong id="name">—</strong></div>
-   <div class="stat"><span>الرصيد</span><strong id="balance">0.00 ر.س</strong></div>
+   <div class="stat main"><span>الرصيد</span><strong id="balance">0.00 ر.س</strong></div>
    <div class="stat"><span>النقاط</span><strong id="points">0 نقطة</strong></div>
   </div>
  </div>
@@ -124,14 +187,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <h2>تحويل</h2>
   <p class="muted">اختر نوع التحويل، والمستلم يتحدد تلقائيًا.</p>
   <div class="grid">
-   <button class="btn" onclick="prepareTransfer('money')">تحويل فلوس</button>
-   <button class="light" onclick="prepareTransfer('points')">تحويل نقاط</button>
+   <button class="btn" data-act="prepTransfer" data-arg="money">تحويل فلوس</button>
+   <button class="light" data-act="prepTransfer" data-arg="points">تحويل نقاط</button>
   </div>
   <div id="transferBox" class="hidden" style="margin-top:18px">
    <h3 id="transferTitle"></h3>
    <div id="receiver" class="notice"></div>
-   <input id="transferAmount" type="number" min="0.01" placeholder="أدخل المبلغ أو النقاط">
-   <button id="sendTransferBtn" class="btn" style="width:100%" onclick="sendTransfer()">تأكيد التحويل</button>
+   <input id="transferAmount" type="text" autocomplete="off" placeholder="أدخل المبلغ أو النقاط">
+   <button id="sendTransferBtn" class="btn full" data-act="sendTransfer">تأكيد التحويل</button>
    <div id="transferMsg"></div>
   </div>
  </div>
@@ -140,99 +203,75 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <h2>تحويل النقاط</h2>
   <p class="muted">اختر عدد النقاط اللي تبي تحوّلها.</p>
   <div class="point-buttons" id="pointButtons">
-   <button class="point-btn active" onclick="selectPoints(25,this)">25</button>
-   <button class="point-btn" onclick="selectPoints(50,this)">50</button>
-   <button class="point-btn" onclick="selectPoints(75,this)">75</button>
-   <button class="point-btn" onclick="selectPoints(100,this)">100</button>
-   <button class="point-btn" onclick="selectPoints(150,this)">150</button>
-   <button class="point-btn" onclick="selectPoints(200,this)">200</button>
-   <button class="point-btn" onclick="selectPoints(250,this)">250</button>
-   <button class="point-btn" onclick="selectPoints(500,this)">500</button>
-   <button class="point-btn" onclick="selectPoints(1000,this)">1000</button>
+   <button class="point-btn active" data-act="pts" data-arg="25">25</button>
+   <button class="point-btn" data-act="pts" data-arg="50">50</button>
+   <button class="point-btn" data-act="pts" data-arg="75">75</button>
+   <button class="point-btn" data-act="pts" data-arg="100">100</button>
+   <button class="point-btn" data-act="pts" data-arg="150">150</button>
+   <button class="point-btn" data-act="pts" data-arg="200">200</button>
+   <button class="point-btn" data-act="pts" data-arg="250">250</button>
+   <button class="point-btn" data-act="pts" data-arg="500">500</button>
+   <button class="point-btn" data-act="pts" data-arg="1000">1000</button>
   </div>
   <p>نقاطك الحالية: <b id="convertCurrent">0</b></p>
   <div class="convert-preview">
    <span>المبلغ بعد التحويل</span>
    <strong id="convertValue">0.00 ر.س</strong>
   </div>
-  <button id="convertBtn" class="btn" style="width:100%" onclick="convertPoints()">تأكيد تحويل النقاط</button>
+  <button id="convertBtn" class="btn full" data-act="convert">تأكيد تحويل النقاط</button>
   <div id="convertMsg"></div>
  </div>
 
  <div id="store" class="panel hidden">
   <h2>المتجر العائلي</h2>
   <p class="muted">اكتب السعر فقط ثم اضغط شراء.</p>
-  <div id="storeItems"></div>
+  <div id="storeItems" class="store-grid"></div>
  </div>
 
  <div id="settings" class="panel hidden">
   <h2>الإعدادات</h2>
   <h3>تغيير الرقم السري</h3>
-  <input id="oldPin" type="password" placeholder="الرقم الحالي">
-  <input id="newPin" type="password" placeholder="الرقم الجديد">
-  <button class="btn" onclick="changePin()">حفظ</button>
+  <input id="oldPin" type="password" autocomplete="current-password" placeholder="الرقم الحالي">
+  <input id="newPin" type="password" autocomplete="new-password" placeholder="الرقم الجديد">
+  <button class="btn" data-act="changePin">حفظ</button>
   <div id="pinMsg"></div>
  </div>
 
  <div id="admin" class="hidden">
   <h2>إدارة ماما</h2>
   <div class="tabs" id="adminTabs">
-   <button class="tab active" onclick="adminTab('balances',this)">إدارة الأرصدة</button>
-   <button class="tab" onclick="adminTab('accountsPanel',this)">الحسابات</button>
-   <button class="tab" onclick="adminTab('settingsPanel',this)">الإعدادات</button>
+   <button class="tab active" data-act="atab" data-arg="balances">إدارة الأرصدة</button>
+   <button class="tab" data-act="atab" data-arg="accountsPanel">الحسابات</button>
+   <button class="tab" data-act="atab" data-arg="settingsPanel">الإعدادات</button>
   </div>
 
   <section id="admin-balances" class="panel">
    <h2>إدارة الأرصدة</h2>
-   <label>الحساب المستهدف</label>
+   <label for="target">الحساب المستهدف</label>
    <select id="target">
     <option value="azooz">عزوز</option>
     <option value="sahab">سحاب</option>
    </select>
-
    <div class="admin-grid">
     <div class="admin-box">
      <h3>زيادة نقاط</h3>
-     <select id="addPoints">
-      <option value="">اختر عدد النقاط</option>
-      <option value="25">25 نقطة</option>
-      <option value="50">50 نقطة</option>
-      <option value="75">75 نقطة</option>
-      <option value="100">100 نقطة</option>
-      <option value="150">150 نقطة</option>
-      <option value="200">200 نقطة</option>
-      <option value="250">250 نقطة</option>
-      <option value="500">500 نقطة</option>
-      <option value="1000">1000 نقطة</option>
-     </select>
-     <button class="btn" onclick="adminAction('points','add','addPoints')">زيادة النقاط</button>
+     <select id="addPoints"></select>
+     <button class="btn" data-act="admin" data-arg="points|add|addPoints">زيادة النقاط</button>
     </div>
-
     <div class="admin-box">
      <h3>خصم نقاط</h3>
-     <select id="removePoints">
-      <option value="">اختر عدد النقاط</option>
-      <option value="25">25 نقطة</option>
-      <option value="50">50 نقطة</option>
-      <option value="75">75 نقطة</option>
-      <option value="100">100 نقطة</option>
-      <option value="150">150 نقطة</option>
-      <option value="200">200 نقطة</option>
-      <option value="250">250 نقطة</option>
-      <option value="500">500 نقطة</option>
-      <option value="1000">1000 نقطة</option>
-     </select>
-     <button class="danger" onclick="adminAction('points','subtract','removePoints')">خصم النقاط</button>
-    </div>    <div class="admin-box">
-     <h3>زيادة فلوس</h3>
-     <input id="addMoney" class="money-input" type="text" inputmode="decimal" value="0.00" placeholder="0.00">
-     <button class="btn" onclick="adminAction('balance','add','addMoney')">زيادة الرصيد</button>
+     <select id="removePoints"></select>
+     <button class="danger" data-act="admin" data-arg="points|subtract|removePoints">خصم النقاط</button>
     </div>
-
+    <div class="admin-box">
+     <h3>زيادة فلوس</h3>
+     <input id="addMoney" class="money-input" type="text" inputmode="decimal" placeholder="0.00">
+     <button class="btn" data-act="admin" data-arg="balance|add|addMoney">زيادة الرصيد</button>
+    </div>
     <div class="admin-box">
      <h3>خصم فلوس</h3>
-     <input id="removeMoney" class="money-input" type="text" inputmode="decimal" value="0.00" placeholder="0.00">
-     <button class="danger" onclick="adminAction('balance','subtract','removeMoney')">خصم الرصيد</button>
+     <input id="removeMoney" class="money-input" type="text" inputmode="decimal" placeholder="0.00">
+     <button class="danger" data-act="admin" data-arg="balance|subtract|removeMoney">خصم الرصيد</button>
     </div>
    </div>
    <div id="adminMsg"></div>
@@ -248,426 +287,466 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <h3>تغيير رقم ماما السري</h3>
    <input id="adminOldPin" type="password" placeholder="الرقم الحالي">
    <input id="adminNewPin" type="password" placeholder="الرقم الجديد">
-   <button class="btn" onclick="adminChangePin()">حفظ الرقم</button>
+   <button class="btn" data-act="adminPin">حفظ الرقم</button>
    <div id="adminPinMsg"></div>
   </section>
  </div>
 </div>
 
+<div id="toast" class="hidden"></div>
+
 <script>
-const API="https://cursiwpgzaisednzpjsi.supabase.co/functions/v1/family-api";
-const cats=[
-"🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","🍫 حلويات وسناكات",
-"🧸 ألعاب","🎮 ترفيه","🎁 هدايا","📚 كتب وقرطاسية",
-"🎒 أدوات مدرسية","👕 ملابس وإكسسوارات","⚽ رياضة",
-"🧴 عناية ونظافة","🏠 أغراض منزلية","🎨 هوايات وفنون",
-"📱 إلكترونيات","🌟 أشياء متنوعة"
-];
+/* كل الكود داخل دالة مغلقة لتجنب تعارض الأسماء مع عناصر الصفحة (id) */
+(()=>{
+"use strict";
+const cats=["🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","🍫 حلويات وسناكات","🧸 ألعاب","🎮 ترفيه","🎁 هدايا","📚 كتب وقرطاسية","🎒 أدوات مدرسية","👕 ملابس وإكسسوارات","⚽ رياضة","🧴 عناية ونظافة","🏠 أغراض منزلية","🎨 هوايات وفنون","📱 إلكترونيات","🌟 أشياء متنوعة"];
 const allowed=[25,50,75,100,150,200,250,500,1000];
-let token=localStorage.getItem("family_token")||"";
-let role=localStorage.getItem("family_role")||"";
-let account=null,accounts=[],transferType="",selectedPoints=25,operationBusy=false;
+const $=id=>document.getElementById(id);
+
+/* تخزين آمن: لا يكسر الصفحة إذا كان التخزين محظورًا */
+const store={
+ get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+
+let token=store.get("family_token"),role=store.get("family_role");
+let account=null,accounts=[],transferType="",selectedPoints=25,busy=false,closeTimer=null,toastTimer=null;
+
+/* ---------- أدوات ---------- */
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return Number(n||0).toFixed(2)+" ر.س"}
+function normalizeDigits(v){
+ return String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").trim();
+}
+function toHalalas(raw){
+ raw=normalizeDigits(raw).replace(",",".");
+ if(!/^\d+(\.\d{1,2})?$/.test(raw))return null;
+ const p=raw.split(".");
+ const t=Number(p[0])*100+Number(((p[1]||"")+"00").slice(0,2));
+ return(Number.isSafeInteger(t)&&t>0&&t<=10000000)?t:null;
+}
+function msg(id,text,error){
+ $(id).innerHTML='<div class="message '+(error?"error":"")+'">'+esc(text)+"</div>";
+}
+function toast(text,err){
+ const t=$("toast");
+ t.textContent=text;t.className=err?"err":"";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>t.classList.add("hidden"),3500);
+}
+
+/* نافذة تأكيد خاصة (confirm الافتراضي يُحظر في بعض البيئات فيعيد false بصمت) */
+function ask(text){
+ return new Promise(res=>{
+  $("cfText").textContent=text;
+  $("confirmOv").classList.remove("hidden");
+  const done=v=>{$("confirmOv").classList.add("hidden");$("cfYes").onclick=$("cfNo").onclick=null;res(v)};
+  $("cfYes").onclick=()=>done(true);
+  $("cfNo").onclick=()=>done(false);
+ });
+}
+
+/* ---------- خادم محلي بديل: كل البيانات داخل المتصفح ---------- */
+const DB_KEY="family_bank_db";
+let DB=null;
+function dbInit(){
+ if(DB)return DB;
+ try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
+ if(!DB||!DB.users){
+  DB={users:{
+   azooz:{username:"azooz",display_name:"عزوز",balance:0,points:0,is_blocked:false,pin:"1111"},
+   sahab:{username:"sahab",display_name:"سحاب",balance:0,points:0,is_blocked:false,pin:"1111"}
+  },mama:{pin:"1111"},sessions:{},done:[]};
+  dbSave();
+ }
+ if(DB.v!==2){ /* ترحيل لمرة واحدة: إعادة الأرقام السرية إلى 1111 مع الإبقاء على الأرصدة */
+  Object.values(DB.users).forEach(u=>u.pin="1111");
+  DB.mama=DB.mama||{};DB.mama.pin="1111";DB.sessions={};DB.v=2;dbSave();
+ }
+ return DB;
+}
+function dbSave(){store.set(DB_KEY,JSON.stringify(DB))}
+const r3=n=>Math.round(n*1000)/1000;
+const pub=u=>({username:u.username,display_name:u.display_name,balance:u.balance,points:u.points,is_blocked:u.is_blocked});
 
 async function api(action,data={}){
- const r=await fetch(API,{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({action,token,...data})
- });
- const d=await r.json();
- if(!r.ok||d.error)throw Error(d.error||"حدث خطأ");
- return d;
-}
+ await new Promise(r=>setTimeout(r,250));
+ const d=dbInit();
+ const fail=m=>{throw Error(m)};
+ const sess=d.sessions[token];
+ const needUser=()=>{
+  if(!sess||sess.role!=="user")fail("انتهت الجلسة، سجّل الدخول من جديد");
+  const u=d.users[sess.username];
+  if(!u||u.is_blocked)fail("الحساب موقوف أو غير موجود");
+  return u;
+ };
+ const needAdmin=()=>{if(!sess||sess.role!=="admin")fail("هذه العملية لماما فقط")};
+ const dup=()=>{ /* منع تكرار نفس الطلب */
+  if(data.requestId){
+   if(d.done.includes(data.requestId))fail("تم تنفيذ هذه العملية مسبقًا");
+   d.done.push(data.requestId);if(d.done.length>200)d.done.shift();
+  }
+ };
+ const newToken=(role,username)=>{
+  const t=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+  d.sessions[t]={role,username};dbSave();return t;
+ };
+ const pos=n=>{n=Number(n);if(!isFinite(n)||n<=0)fail("قيمة غير صحيحة");return r3(n)};
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function msg(id,text,error=false){
- document.getElementById(id).innerHTML='<div class="message '+(error?'error':'')+'">'+escapeHTML(text)+'</div>';
-}
-
-function money(n){
- return Number(n||0).toFixed(2)+" ر.س";
-}
-
-/* قراءة المبلغ بالريال وتحويله إلى هللات */
-function parseHalalasValue(raw){
- raw=String(raw??"").trim().replace(",",".");
- if(!/^\d+(\.\d{1,2})?$/.test(raw))return null;
- const parts=raw.split(".");
- const total=Number(parts[0])*100+Number(((parts[1]||"")+"00").slice(0,2));
- if(!Number.isSafeInteger(total)||total<=0||total>10000000)return null;
- return total;
-}
-
-function normalizeDigits(value){
- return String(value??"")
-  .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-  .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-  .trim();
-}
-
-function parseHalalas(id){
- return parseHalalasValue(normalizeDigits(document.getElementById(id).value));
-}
-
-function show(id){
- ["home","transfer","convert","store","settings"].forEach(x=>document.getElementById(x).classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
-}
-
-function tab(id,btn){
- show(id);
- document.querySelectorAll("#userTabs .tab").forEach(x=>x.classList.remove("active"));
- btn.classList.add("active");
-}
-
-function adminTab(id,btn){
- ["balances","accountsPanel","settingsPanel"].forEach(x=>{
-  document.getElementById("admin-"+x).classList.toggle("hidden",x!==id);
- });
- document.querySelectorAll("#adminTabs .tab").forEach(x=>x.classList.remove("active"));
- btn.classList.add("active");
-}
-
-function showOperation(title,text){
- document.getElementById("operationLoader").classList.remove("hidden");
- document.getElementById("operationSuccess").classList.add("hidden");
- document.getElementById("operationClose").classList.add("hidden");
- document.getElementById("operationTitle").textContent=title;
- document.getElementById("operationText").textContent=text;
- document.getElementById("operationOverlay").classList.remove("hidden");
-}
-
-function operationSuccess(title,text){
- document.getElementById("operationLoader").classList.add("hidden");
- document.getElementById("operationSuccess").classList.remove("hidden");
- document.getElementById("operationTitle").textContent=title;
- document.getElementById("operationText").textContent=text;
- document.getElementById("operationClose").classList.remove("hidden");
-}
-
-function closeOperation(){
- document.getElementById("operationOverlay").classList.add("hidden");
- operationBusy=false;
-}
-
-async function runOperation(title,text,successTitle,successText,action){
- if(operationBusy)return false;
- operationBusy=true;
- showOperation(title,text);
- try{
-  await action();
-  operationSuccess(successTitle,successText);
-  return true;
- }catch(e){
-  document.getElementById("operationOverlay").classList.add("hidden");
-  operationBusy=false;
-  alert(e.message||"حدث خطأ");
-  return false;
+ switch(action){
+  case "login":{
+   const u=d.users[data.username];
+   if(!u||String(data.pin)!==u.pin)fail("الرقم السري غير صحيح");
+   if(u.is_blocked)fail("الحساب موقوف");
+   return{token:newToken("user",u.username),role:"user",account:pub(u)};
+  }
+  case "mamaLogin":
+   if(String(data.pin)!==d.mama.pin)fail("الرقم السري غير صحيح");
+   return{token:newToken("admin",""),role:"admin"};
+  case "getData":
+   if(!sess)fail("انتهت الجلسة، سجّل الدخول من جديد");
+   if(sess.role==="admin")return{accounts:Object.values(d.users).map(pub)};
+   return{account:pub(needUser())};
+  case "logout":delete d.sessions[token];dbSave();return{};
+  case "purchase":{
+   const u=needUser();dup();const a=pos(data.amount);
+   if(u.balance+1e-9<a)fail("رصيدك غير كافٍ");
+   u.balance=r3(u.balance-a);dbSave();return{};
+  }
+  case "sendMoney":{
+   const u=needUser();dup();const a=pos(data.amount);
+   const to=d.users[u.username==="azooz"?"sahab":"azooz"];
+   if(to.is_blocked)fail("حساب المستلم موقوف");
+   if(u.balance+1e-9<a)fail("رصيدك غير كافٍ");
+   u.balance=r3(u.balance-a);to.balance=r3(to.balance+a);dbSave();return{};
+  }
+  case "sendGift":{
+   const u=needUser();dup();const p=pos(data.points);
+   if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
+   const to=d.users[u.username==="azooz"?"sahab":"azooz"];
+   if(to.is_blocked)fail("حساب المستلم موقوف");
+   if(u.points<p)fail("رصيد نقاطك غير كافٍ");
+   u.points-=p;to.points+=p;dbSave();return{};
+  }
+  case "convertPoints":{
+   const u=needUser();dup();const p=pos(data.points);
+   if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
+   if(u.points<p)fail("رصيد نقاطك غير كافٍ");
+   u.points-=p;u.balance=r3(u.balance+p/200);dbSave();return{};
+  }
+  case "mamaAdjustBalance":case "mamaAdjustPoints":{
+   needAdmin();dup();
+   const u=d.users[data.username];if(!u)fail("الحساب غير موجود");
+   const sign=data.operation==="add"?1:data.operation==="subtract"?-1:fail("عملية غير معروفة");
+   if(action==="mamaAdjustBalance"){
+    const a=pos(data.amount);
+    if(sign<0&&u.balance+1e-9<a)fail("الرصيد أقل من المبلغ المطلوب خصمه");
+    u.balance=r3(u.balance+sign*a);
+   }else{
+    const p=pos(data.points);
+    if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
+    if(sign<0&&u.points<p)fail("النقاط أقل من المطلوب خصمه");
+    u.points+=sign*p;
+   }
+   dbSave();return{};
+  }
+  case "toggleBlock":{
+   needAdmin();const u=d.users[data.username];if(!u)fail("الحساب غير موجود");
+   u.is_blocked=!u.is_blocked;
+   if(u.is_blocked)for(const k in d.sessions)if(d.sessions[k].username===u.username)delete d.sessions[k];
+   dbSave();return{};
+  }
+  case "changePin":{
+   if(!sess)fail("انتهت الجلسة، سجّل الدخول من جديد");
+   const holder=sess.role==="admin"?d.mama:d.users[sess.username];
+   if(String(data.currentPin)!==holder.pin)fail("الرقم الحالي غير صحيح");
+   holder.pin=String(data.newPin);dbSave();return{};
+  }
+  default:fail("عملية غير معروفة");
  }
 }
 
-async function login(){
- if(operationBusy)return;
- const admin=document.getElementById("loginType").value==="admin";
- const btn=document.getElementById("loginBtn");
- btn.disabled=true;
- const ok=await runOperation(
-  "جاري تسجيل الدخول",
-  "نتحقق من بيانات الحساب، يرجى الانتظار...",
-  "تم تسجيل الدخول بنجاح",
-  "أهلًا بك في بنك العائلة.",
-  async()=>{
-   const d=await api(admin?"mamaLogin":"login",{
-    pin:document.getElementById("pin").value,
-    username:document.getElementById("username").value
-   });
-   if(!d.token)throw Error("لم يرجع الخادم رمز الدخول");
-   token=d.token;
-   role=d.role;
-   account=d.account;
-   localStorage.setItem("family_token",token);
-   localStorage.setItem("family_role",role);
-   await load();
-  }
- );
- btn.disabled=false;
- if(ok)document.getElementById("pin").value="";
+/* ---------- نافذة العملية ---------- */
+function showOp(title,text){
+ clearTimeout(closeTimer);
+ $("operationLoader").classList.remove("hidden");
+ $("operationSuccess").classList.add("hidden");
+ $("operationClose").classList.add("hidden");
+ $("operationTitle").textContent=title;
+ $("operationText").textContent=text;
+ $("operationOverlay").classList.remove("hidden");
+}
+function opSuccess(title,text){
+ $("operationLoader").classList.add("hidden");
+ $("operationSuccess").classList.remove("hidden");
+ $("operationTitle").textContent=title;
+ $("operationText").textContent=text;
+ $("operationClose").classList.remove("hidden");
+ clearTimeout(closeTimer);
+ closeTimer=setTimeout(closeOp,1800);
+}
+function closeOp(){
+ clearTimeout(closeTimer);
+ $("operationOverlay").classList.add("hidden");
+ busy=false;
+}
+async function run(title,text,okTitle,okText,fn){
+ if(busy)return false;
+ busy=true;
+ showOp(title,text);
+ try{await fn();opSuccess(okTitle,okText);return true}
+ catch(e){closeOp();toast(e.message||"حدث خطأ",true);return false}
 }
 
+/* ---------- التنقل ---------- */
+const userPanels=["home","transfer","convert","store","settings"];
+function setActive(container,btn){
+ document.querySelectorAll(container+" .tab").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+}
+function tab(id,btn){
+ userPanels.forEach(x=>$(x).classList.toggle("hidden",x!==id));
+ setActive("#userTabs",btn);
+}
+function atab(id,btn){
+ ["balances","accountsPanel","settingsPanel"].forEach(x=>$("admin-"+x).classList.toggle("hidden",x!==id));
+ setActive("#adminTabs",btn);
+}
+
+/* ---------- تحميل وعرض ---------- */
 async function load(){
  const d=await api("getData");
- document.getElementById("login").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("logoutBtn").classList.remove("hidden");
-
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("logoutBtn").classList.remove("hidden");
  if(role==="admin"){
-  document.getElementById("userTabs").classList.add("hidden");
-  ["home","transfer","convert","store","settings"].forEach(x=>document.getElementById(x).classList.add("hidden"));
-  document.getElementById("admin").classList.remove("hidden");
+  $("userTabs").classList.add("hidden");
+  userPanels.forEach(x=>$(x).classList.add("hidden"));
+  $("admin").classList.remove("hidden");
   accounts=d.accounts||[];
   renderAccounts();
  }else{
   account=d.account;
   if(!account||account.is_blocked)throw Error("الحساب موقوف أو غير موجود");
-  document.getElementById("admin").classList.add("hidden");
-  document.getElementById("userTabs").classList.remove("hidden");
-  document.getElementById("name").textContent=account.display_name||account.username;
-  document.getElementById("balance").textContent=money(account.balance);
-  document.getElementById("points").textContent=Number(account.points||0).toLocaleString("en-US")+" نقطة";
-  document.getElementById("convertCurrent").textContent=Number(account.points||0).toLocaleString("en-US");
-  updateConvertPreview();
-  renderStore();
+  $("admin").classList.add("hidden");
+  $("userTabs").classList.remove("hidden");
+  $("name").textContent=account.display_name||account.username;
+  $("balance").textContent=money(account.balance);
+  $("points").textContent=Number(account.points||0).toLocaleString("en-US")+" نقطة";
+  $("convertCurrent").textContent=Number(account.points||0).toLocaleString("en-US");
+  updatePreview();
+  if(!$("storeItems").children.length)renderStore();
  }
 }
-
 function renderStore(){
- document.getElementById("storeItems").innerHTML=cats.map((c,i)=>`
+ $("storeItems").innerHTML=cats.map((c,i)=>`
   <div class="category">
-   <div class="category-title">${escapeHTML(c)}</div>
-   <input type="text" inputmode="decimal" id="price${i}" placeholder="أدخل السعر بالريال">
-   <button class="btn" onclick="buy(${i})">شراء</button>
+   <div class="category-title">${esc(c)}</div>
+   <input type="text" inputmode="decimal" id="price${i}" autocomplete="off" placeholder="أدخل السعر بالريال">
+   <button class="btn full" data-act="buy" data-arg="${i}">شراء</button>
    <div id="buyMsg${i}"></div>
   </div>`).join("");
 }
+function renderAccounts(){
+ $("accounts").innerHTML=accounts.length?accounts.map(a=>`
+  <div class="account" data-username="${esc(a.username)}">
+   <b>${esc(a.display_name||a.username)}</b><span class="badge ${a.is_blocked?"off":""}">${a.is_blocked?"موقوف":"نشط"}</span>
+   <p>الرصيد: ${esc(money(a.balance))}</p>
+   <p>النقاط: ${Number(a.points||0).toLocaleString("en-US")} نقطة</p>
+   <button class="${a.is_blocked?"btn":"danger"}" data-act="block" data-arg="${esc(a.username)}">${a.is_blocked?"إعادة تفعيل الحساب":"إيقاف الحساب"}</button>
+  </div>`).join(""):'<div class="empty">لا توجد حسابات لعرضها حاليًا.</div>';
+}
+function updatePreview(){$("convertValue").textContent=money(selectedPoints/200)}
 
-async function buy(i){
- const halalas=parseHalalas("price"+i);
- if(halalas===null)return msg("buyMsg"+i,"أدخل سعرًا صحيحًا بين 0.01 و100000 ريال",true);
- const price=halalas/100;
- if(!confirm("تأكيد الشراء من قسم "+cats[i]+" بسعر "+money(price)+"؟"))return;
- const ok=await runOperation(
-  "جاري تنفيذ الشراء","جاري إتمام عملية الشراء، يرجى الانتظار...",
-  "تم الشراء بنجاح","تمت عملية الشراء بنجاح.",
-  async()=>{
+/* ---------- الإجراءات ---------- */
+const A={
+ tab:el=>tab(el.dataset.arg,el),
+ atab:el=>atab(el.dataset.arg,el),
+ closeOp,
+
+ async login(){
+  if(busy)return;
+  const admin=$("loginType").value==="admin";
+  const pin=$("pin").value;
+  if(!pin)return msg("loginMsg","أدخل الرقم السري",true);
+  $("loginMsg").innerHTML="";
+  const btn=$("loginBtn");btn.disabled=true;
+  const ok=await run("جاري تسجيل الدخول","نتحقق من بيانات الحساب...","تم تسجيل الدخول بنجاح","أهلًا بك في بنك العائلة.",async()=>{
+   const d=await api(admin?"mamaLogin":"login",{pin,username:$("username").value});
+   if(!d.token)throw Error("لم يرجع الخادم رمز الدخول");
+   token=d.token;role=d.role||(admin?"admin":"user");account=d.account;
+   store.set("family_token",token);store.set("family_role",role);
+   await load();
+  });
+  btn.disabled=false;
+  if(ok)$("pin").value="";
+ },
+
+ async buy(el){
+  const i=Number(el.dataset.arg);
+  const h=toHalalas($("price"+i).value);
+  if(h===null)return msg("buyMsg"+i,"أدخل سعرًا صحيحًا بين 0.01 و100000 ريال",true);
+  const price=h/100;
+  if(!await ask("شراء من قسم "+cats[i]+" بسعر "+money(price)+"؟"))return;
+  const ok=await run("جاري تنفيذ الشراء","جاري إتمام عملية الشراء...","تم الشراء بنجاح","تمت عملية الشراء بنجاح.",async()=>{
    await api("purchase",{product:cats[i],amount:price,requestId:crypto.randomUUID()});
    await load();
-  }
- );
- if(ok)document.getElementById("price"+i).value="";
-}function prepareTransfer(type){
- transferType=type;
- const other=account.username==="azooz"?"سحاب":"عزوز";
- document.getElementById("transferBox").classList.remove("hidden");
- document.getElementById("transferTitle").textContent=type==="money"?"تحويل فلوس":"تحويل نقاط";
- document.getElementById("receiver").textContent="المستلم: "+other;
- const input=document.getElementById("transferAmount");
- input.value="";
- input.type="text";
- input.inputMode=type==="money"?"decimal":"numeric";
- input.step=type==="money"?"0.01":"1";
- input.min=type==="money"?"0.01":"1";
- input.placeholder=type==="money"?"أدخل المبلغ بالريال":"أدخل عدد النقاط المعتمد";
- input.setAttribute("autocomplete","off");
- document.getElementById("transferMsg").innerHTML="";
-}
-
-async function sendTransfer(){
- if(operationBusy)return;
- let amount;
- if(transferType==="money"){
-  const halalas=parseHalalasValue(normalizeDigits(document.getElementById("transferAmount").value));
-  if(halalas===null)return msg("transferMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال",true);
-  amount=halalas/100;
- }else{
-  const rawPoints=normalizeDigits(document.getElementById("transferAmount").value);
-  amount=Number(rawPoints);
-  if(!/^\d+$/.test(rawPoints)||!Number.isSafeInteger(amount)||!allowed.includes(amount))
-   return msg("transferMsg","اختر عدد نقاط معتمد: 25 أو 50 أو 75 أو 100 أو 150 أو 200 أو 250 أو 500 أو 1000",true);
- }
- if(!confirm("تأكيد التحويل؟"))return;
- const btn=document.getElementById("sendTransferBtn");
- btn.disabled=true;
- const action=transferType==="money"?"sendMoney":"sendGift";
- const data=transferType==="money"
-  ?{amount,requestId:crypto.randomUUID()}
-  :{points:Number(amount),requestId:crypto.randomUUID()};
- const ok=await runOperation(
-  "جاري التحويل",
-  transferType==="money"?"جاري تحويل الفلوس إلى الحساب الثاني...":"جاري تحويل النقاط إلى الحساب الثاني...",
-  "تم التحويل بنجاح","اكتملت عملية التحويل بنجاح.",
-  async()=>{
-   await api(action,data);
-   await load();
-  }
- );
- if(ok)document.getElementById("transferAmount").value="";
- btn.disabled=false;
-}
-
-function selectPoints(points,btn){
- selectedPoints=Number(points);
- document.querySelectorAll(".point-btn").forEach(x=>x.classList.remove("active"));
- btn.classList.add("active");
- updateConvertPreview();
-}
-
-function updateConvertPreview(){
- document.getElementById("convertValue").textContent=money(selectedPoints/200);
-}
-
-async function convertPoints(){
- if(operationBusy)return;
- const points=Number(selectedPoints);
- if(!Number.isInteger(points)||!allowed.includes(points))
-  return msg("convertMsg","اختر عدد نقاط من القائمة المعتمدة",true);
- if(Number(account.points)<points)
-  return msg("convertMsg","رصيد نقاطك غير كافٍ",true);
- if(!confirm("تأكيد تحويل "+points+" نقطة؟"))return;
- const btn=document.getElementById("convertBtn");
- btn.disabled=true;
- const ok=await runOperation(
-  "جاري تحويل النقاط","جاري تنفيذ تحويل النقاط إلى رصيدك، يرجى الانتظار...",
-  "تم التحويل بنجاح","تم تحويل النقاط بنجاح.",
-  async()=>{
-   await api("convertPoints",{points:Number(points),requestId:crypto.randomUUID()});
-   await load();
-  }
- );
- btn.disabled=false;
-}
-
-async function changePin(){
- const currentPin=document.getElementById("oldPin").value;
- const newPin=document.getElementById("newPin").value;
- if(!/^\d{4,12}$/.test(newPin))return msg("pinMsg","الرقم الجديد يجب أن يكون 4 إلى 12 رقمًا",true);
- if(!currentPin)return msg("pinMsg","أدخل الرقم الحالي",true);
- const ok=await runOperation(
-  "جاري تغيير الرقم السري","يرجى الانتظار...",
-  "تم تغيير الرقم","تم تغيير الرقم السري بنجاح.",
-  async()=>{await api("changePin",{currentPin,newPin});}
- );
- if(ok){
-  document.getElementById("oldPin").value="";
-  document.getElementById("newPin").value="";
- }
-}
-
-async function adminAction(kind,operation,id){
- if(operationBusy)return;
- const username=document.getElementById("target").value;
- let amount;
-
- if(kind==="balance"){
-  const halalas=parseHalalas(id);
-  if(halalas===null)return msg("adminMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال، مثال: 10.50",true);
-  amount=halalas/100;
- }else{
-  amount=Number(document.getElementById(id).value);
-  if(!allowed.includes(amount))return msg("adminMsg","اختر عدد نقاط من القائمة المعتمدة",true);
- }
-
- if(!confirm("تأكيد العملية؟"))return;
- const accountName=username==="azooz"?"عزوز":"سحاب";
-
- const ok=await runOperation(
-  "جاري تحديث الرصيد",
-  kind==="points"?"جاري تعديل نقاط "+accountName+"...":"جاري تعديل رصيد "+accountName+"...",
-  "تمت العملية بنجاح","تم تحديث بيانات "+accountName+" بنجاح.",
-  async()=>{
-   if(kind==="balance"){
-    await api("mamaAdjustBalance",{
-     username,amount,operation,requestId:crypto.randomUUID()
-    });
-   }else{
-    await api("mamaAdjustPoints",{
-     username,points:amount,operation,requestId:crypto.randomUUID()
-    });
-   }
-   document.getElementById(id).value="";
-   await load();
-  }
- );
-
- if(ok&&kind==="points"&&operation==="add"){
-  const accountsTab=document.querySelector("#adminTabs .tab:nth-child(2)");
-  adminTab("accountsPanel",accountsTab);
-  const card=[...document.querySelectorAll(".account")].find(x=>x.dataset.username===username);
-  if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
- }
-}
-
-function renderAccounts(){
- document.getElementById("accounts").innerHTML=accounts.map(a=>`
-  <div class="account" data-username="${escapeHTML(a.username)}">
-   <b>${escapeHTML(a.display_name||a.username)}</b>
-   <p>الرصيد: ${escapeHTML(money(a.balance))}</p>
-   <p>النقاط: ${Number(a.points||0).toLocaleString("en-US")} نقطة</p>
-   <p>${a.is_blocked?"الحساب موقوف":"الحساب نشط"}</p>
-   <button class="${a.is_blocked?"btn":"danger"}" onclick="toggleBlock('${escapeHTML(a.username)}')">
-    ${a.is_blocked?"إعادة تفعيل الحساب":"إيقاف الحساب"}
-   </button>
-  </div>`).join("");
-}
-
-async function toggleBlock(username){
- if(operationBusy||!confirm("تأكيد تغيير حالة الحساب؟"))return;
- await runOperation(
-  "جاري تحديث الحساب","يرجى الانتظار...",
-  "تم تحديث الحساب","تم تغيير حالة الحساب بنجاح.",
-  async()=>{
-   await api("toggleBlock",{username});
-   await load();
-  }
- );
-}
-
-async function adminChangePin(){
- const currentPin=document.getElementById("adminOldPin").value;
- const newPin=document.getElementById("adminNewPin").value;
- if(!/^\d{4,12}$/.test(newPin))return msg("adminPinMsg","الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا",true);
- if(!currentPin)return msg("adminPinMsg","أدخل الرقم الحالي",true);
- const ok=await runOperation(
-  "جاري تغيير الرقم السري","يرجى الانتظار...",
-  "تم تغيير الرقم","تم تغيير رقم ماما السري بنجاح.",
-  async()=>{await api("changePin",{currentPin,newPin});}
- );
- if(ok){
-  document.getElementById("adminOldPin").value="";
-  document.getElementById("adminNewPin").value="";
- }
-}
-
-function clear(){
- token="";
- role="";
- account=null;
- accounts=[];
- localStorage.removeItem("family_token");
- localStorage.removeItem("family_role");
- document.getElementById("app").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
- document.getElementById("logoutBtn").classList.add("hidden");
- document.getElementById("pin").value="";
-}
-
-async function logout(){
- if(operationBusy||!confirm("متأكد من تسجيل الخروج؟"))return;
- await runOperation(
-  "جاري تسجيل الخروج","يرجى الانتظار...",
-  "تم تسجيل الخروج","تم تسجيل الخروج بنجاح.",
-  async()=>{
-   try{await api("logout")}catch(e){}
-   clear();
-  }
- );
-}
-
-if(token&&role){
- showOperation("جاري فتح الحساب","جاري تحميل بياناتك...");
- load()
-  .then(()=>operationSuccess("تم الدخول","تم تحميل بيانات الحساب بنجاح."))
-  .catch(e=>{
-   document.getElementById("operationOverlay").classList.add("hidden");
-   operationBusy=false;
-   clear();
-   alert(e.message||"تعذر فتح الحساب");
   });
+  if(ok){$("price"+i).value="";$("buyMsg"+i).innerHTML=""}
+ },
+
+ prepTransfer(el){
+  transferType=el.dataset.arg;
+  const other=account&&account.username==="azooz"?"سحاب":"عزوز";
+  $("transferBox").classList.remove("hidden");
+  $("transferTitle").textContent=transferType==="money"?"تحويل فلوس":"تحويل نقاط";
+  $("receiver").textContent="المستلم: "+other;
+  const inp=$("transferAmount");
+  inp.value="";
+  inp.inputMode=transferType==="money"?"decimal":"numeric";
+  inp.placeholder=transferType==="money"?"أدخل المبلغ بالريال":"أدخل عدد النقاط المعتمد";
+  $("transferMsg").innerHTML="";
+  inp.focus();
+ },
+
+ async sendTransfer(){
+  if(busy)return;
+  let amount;
+  const raw=$("transferAmount").value;
+  if(transferType==="money"){
+   const h=toHalalas(raw);
+   if(h===null)return msg("transferMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال",true);
+   amount=h/100;
+  }else if(transferType==="points"){
+   const r=normalizeDigits(raw);amount=Number(r);
+   if(!/^\d+$/.test(r)||!allowed.includes(amount))
+    return msg("transferMsg","اختر عدد نقاط معتمد: "+allowed.join(" أو "),true);
+  }else return msg("transferMsg","اختر نوع التحويل أولًا",true);
+  if(!await ask("تأكيد التحويل؟"))return;
+  const btn=$("sendTransferBtn");btn.disabled=true;
+  const isMoney=transferType==="money";
+  const ok=await run("جاري التحويل",isMoney?"جاري تحويل الفلوس إلى الحساب الثاني...":"جاري تحويل النقاط إلى الحساب الثاني...","تم التحويل بنجاح","اكتملت عملية التحويل بنجاح.",async()=>{
+   await api(isMoney?"sendMoney":"sendGift",isMoney?{amount,requestId:crypto.randomUUID()}:{points:amount,requestId:crypto.randomUUID()});
+   await load();
+  });
+  btn.disabled=false;
+  if(ok){$("transferAmount").value="";$("transferMsg").innerHTML=""}
+ },
+
+ pts(el){
+  selectedPoints=Number(el.dataset.arg);
+  document.querySelectorAll(".point-btn").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  updatePreview();
+ },
+
+ async convert(){
+  if(busy)return;
+  if(!allowed.includes(selectedPoints))return msg("convertMsg","اختر عدد نقاط من القائمة المعتمدة",true);
+  if(Number(account&&account.points||0)<selectedPoints)return msg("convertMsg","رصيد نقاطك غير كافٍ",true);
+  if(!await ask("تحويل "+selectedPoints+" نقطة إلى "+money(selectedPoints/200)+"؟"))return;
+  const btn=$("convertBtn");btn.disabled=true;
+  const ok=await run("جاري تحويل النقاط","جاري تنفيذ تحويل النقاط إلى رصيدك...","تم التحويل بنجاح","تم تحويل النقاط بنجاح.",async()=>{
+   await api("convertPoints",{points:selectedPoints,requestId:crypto.randomUUID()});
+   await load();
+  });
+  btn.disabled=false;
+  if(ok)$("convertMsg").innerHTML="";
+ },
+
+ async changePin(){return pinChange("oldPin","newPin","pinMsg","تم تغيير الرقم السري بنجاح.")},
+ async adminPin(){return pinChange("adminOldPin","adminNewPin","adminPinMsg","تم تغيير رقم ماما السري بنجاح.")},
+
+ async admin(el){
+  if(busy)return;
+  const [kind,operation,id]=el.dataset.arg.split("|");
+  const username=$("target").value;
+  let amount;
+  if(kind==="balance"){
+   const h=toHalalas($(id).value);
+   if(h===null)return msg("adminMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال، مثال: 10.50",true);
+   amount=h/100;
+  }else{
+   amount=Number($(id).value);
+   if(!allowed.includes(amount))return msg("adminMsg","اختر عدد نقاط من القائمة المعتمدة",true);
+  }
+  const who=username==="azooz"?"عزوز":"سحاب";
+  if(!await ask("تأكيد العملية على حساب "+who+"؟"))return;
+  const ok=await run("جاري تحديث الرصيد",kind==="points"?"جاري تعديل نقاط "+who+"...":"جاري تعديل رصيد "+who+"...","تمت العملية بنجاح","تم تحديث بيانات "+who+" بنجاح.",async()=>{
+   if(kind==="balance")await api("mamaAdjustBalance",{username,amount,operation,requestId:crypto.randomUUID()});
+   else await api("mamaAdjustPoints",{username,points:amount,operation,requestId:crypto.randomUUID()});
+   $(id).value="";
+   await load();
+  });
+  if(ok)$("adminMsg").innerHTML="";
+ },
+
+ async block(el){
+  if(busy)return;
+  if(!await ask("تأكيد تغيير حالة الحساب؟"))return;
+  await run("جاري تحديث الحساب","يرجى الانتظار...","تم تحديث الحساب","تم تغيير حالة الحساب بنجاح.",async()=>{
+   await api("toggleBlock",{username:el.dataset.arg});
+   await load();
+  });
+ },
+
+ async logout(){
+  if(busy)return;
+  if(!await ask("متأكد من تسجيل الخروج؟"))return;
+  await run("جاري تسجيل الخروج","يرجى الانتظار...","تم تسجيل الخروج","نراك قريبًا.",async()=>{
+   try{await api("logout")}catch(e){}
+   clearSession();
+  });
+ }
+};
+
+async function pinChange(oldId,newId,msgId,okText){
+ if(busy)return;
+ const currentPin=$(oldId).value,newPin=$(newId).value;
+ if(!currentPin)return msg(msgId,"أدخل الرقم الحالي",true);
+ if(!/^\d{4,12}$/.test(newPin))return msg(msgId,"الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا",true);
+ const ok=await run("جاري تغيير الرقم السري","يرجى الانتظار...","تم تغيير الرقم",okText,async()=>{await api("changePin",{currentPin,newPin})});
+ if(ok){$(oldId).value="";$(newId).value="";$(msgId).innerHTML=""}
 }
+
+function clearSession(){
+ token="";role="";account=null;accounts=[];
+ store.del("family_token");store.del("family_role");
+ $("app").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("logoutBtn").classList.add("hidden");
+ $("pin").value="";
+ tab("home",document.querySelector("#userTabs .tab"));
+}
+
+/* ---------- ربط الأحداث (تفويض واحد لكل الأزرار) ---------- */
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");
+ if(!el||el.disabled)return;
+ const fn=A[el.dataset.act];
+ if(!fn)return;
+ Promise.resolve().then(()=>fn(el)).catch(err=>{console.error(err);toast(err.message||"حدث خطأ",true)});
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&e.target.id==="pin")A.login();
+ if(e.key==="Escape"&&!$("operationClose").classList.contains("hidden"))closeOp();
+});
+$("loginType").addEventListener("change",e=>$("userBox").classList.toggle("hidden",e.target.value==="admin"));
+window.addEventListener("unhandledrejection",e=>{console.error(e.reason);toast("حدث خطأ غير متوقع",true)});
+
+/* قوائم النقاط في لوحة ماما */
+const opts='<option value="">اختر عدد النقاط</option>'+allowed.map(p=>`<option value="${p}">${p} نقطة</option>`).join("");
+$("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
+
+/* ---------- فتح الجلسة المحفوظة ---------- */
+if(token&&role){
+ busy=true;
+ showOp("جاري فتح الحساب","جاري تحميل بياناتك...");
+ load().then(()=>{opSuccess("تم الدخول","تم تحميل بيانات الحساب بنجاح.")})
+ .catch(e=>{closeOp();clearSession();toast(e.message||"تعذر فتح الحساب، سجّل الدخول من جديد",true)});
+}
+})();
 </script>
 </body>
 </html>
