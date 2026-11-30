@@ -353,7 +353,7 @@ function toast(text,err){
 function setLive(s,t){const e=$("live");e.dataset.s=s;e.querySelector("b").textContent=t}
 function settleLive(){
  clearTimeout(liveTimer);
- liveTimer=setTimeout(()=>setLive(navigator.onLine?"ok":"err",navigator.onLine?"متصل لحظيًا":"غير متصل"),1500);
+ liveTimer=setTimeout(()=>{const b=liveBase();navigator.onLine?setLive(b[0],b[1]):setLive("err","غير متصل")},1500);
 }
 
 /* نافذة تأكيد خاصة (confirm الافتراضي يُحظر في بعض البيئات فيعيد false بصمت) */
@@ -491,18 +491,27 @@ async function apiRaw(action,data={}){
 /* ---------- طبقة المزامنة: قفل ذرّي + Supabase اختياري ---------- */
 let sb=null,ver=0;
 if(SB_URL&&SB_KEY&&window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}}
+function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي فقط — لا يتزامن مع الأجهزة الأخرى"]}
+{const b=liveBase();setLive(b[0],b[1]);
+ if(!sb)console.warn("وضع محلي: SB_URL/SB_KEY فارغان أو مكتبة Supabase لم تُحمَّل؛ البيانات لن تنتقل بين الأجهزة.")}
 
 async function pull(){
- const{data,error}=await sb.from("bank").select("data,version").eq("id",1).single();
- if(error)throw Error("تعذر الاتصال بالخادم");
- ver=data.version;
- if(data.data&&data.data.users)store.set(DB_KEY,JSON.stringify(data.data));
+ DB=null; /* لا نعتمد على أي نسخة قديمة في الذاكرة */
+ let r;
+ try{r=await sb.from("bank").select("data,version").eq("id",1).single()}
+ catch(e){throw Error("تعذر الاتصال بالخادم، تحقق من الإنترنت")}
+ if(r.error)throw Error("تعذر قراءة البيانات من الخادم: "+(r.error.message||"تحقق من جدول bank وسياسات RLS"));
+ ver=r.data.version;
+ if(r.data.data&&r.data.data.users)store.set(DB_KEY,JSON.stringify(r.data.data));
+ else store.del(DB_KEY); /* الخادم فارغ: ابدأ بالقيم الافتراضية بدل أي نسخة محلية قديمة */
 }
 async function push(){
- const{data,error}=await sb.from("bank").update({data:DB,version:ver+1}).eq("id",1).eq("version",ver).select("version");
- if(error)throw Error("تعذر الاتصال بالخادم");
- if(!data.length)return false; /* تعارض: أحدهم سبقك */
- ver=data[0].version;return true;
+ let r;
+ try{r=await sb.from("bank").update({data:DB,version:ver+1}).eq("id",1).eq("version",ver).select("version")}
+ catch(e){throw Error("انقطع الاتصال أثناء الحفظ، لم تتم العملية")}
+ if(r.error)throw Error("تعذر حفظ العملية على الخادم: "+(r.error.message||""));
+ if(!r.data||!r.data.length)return false; /* تعارض: أحدهم سبقك */
+ ver=r.data[0].version;return true;
 }
 function api(action,data){
  const go=async()=>{
@@ -546,7 +555,7 @@ function closeOp(){
 async function run(title,text,okTitle,okText,fn){
  if(busy)return false;
  busy=true;selfOp=true;setLive("work",title+"...");
- try{await fn();toast("✓ "+okText);setLive("ok","تم لحظيًا ✓");settleLive();return true}
+ try{await fn();toast("✓ "+okText);setLive(sb?"ok":"err",sb?"تم لحظيًا ✓":"تم محليًا فقط");settleLive();return true}
  catch(e){
   toast(!navigator.onLine?"لا يوجد اتصال، لم تتم العملية":(e.message||"حدث خطأ"),true);
   setLive("err","فشلت العملية");settleLive();
@@ -814,17 +823,24 @@ function scheduleRefresh(){
  clearTimeout(syncTimer);
  syncTimer=setTimeout(async()=>{
   if(!token||!role||busy||$("app").classList.contains("hidden"))return;
-  try{await load();setLive("ok","متصل لحظيًا")}
-  catch(e){clearSession();toast(e.message||"انتهت الجلسة",true)}
+  try{await load();const b=liveBase();setLive(b[0],b[1])}
+  catch(e){
+   const m=e.message||"";
+   if(/الجلسة|موقوف|غير موجود/.test(m)){clearSession();toast(m,true)}
+   else{setLive("err","تعذر التحديث");toast(m||"تعذر تحديث البيانات",true)} /* نُبقي الأرصدة المعروضة كما هي */
+  }
  },30);
 }
 if(bc)bc.onmessage=scheduleRefresh;
 window.addEventListener("storage",e=>{if(e.key===DB_KEY)scheduleRefresh()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleRefresh()});
 window.addEventListener("focus",scheduleRefresh);
-window.addEventListener("online",()=>{setLive("ok","متصل لحظيًا");scheduleRefresh()});
+window.addEventListener("online",()=>{const b=liveBase();setLive(b[0],b[1]);scheduleRefresh()});
 window.addEventListener("offline",()=>setLive("err","غير متصل"));
 window.addEventListener("pagehide",()=>{try{bc&&bc.close()}catch(e){}});
+
+const pollId=setInterval(()=>{if(sb&&!document.hidden)scheduleRefresh()},5000);
+window.addEventListener("pagehide",()=>clearInterval(pollId));
 
 /* اشتراك Supabase Realtime (يعمل فقط عند ضبط SB_URL و SB_KEY) */
 if(sb){
