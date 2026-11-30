@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بنك العائلة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--g:#176b45;--g2:#0f4f33;--bg:#f3f6f4;--card:#fff;--line:#e2eae5;--ink:#1d2822;--mut:#6f7c74;--soft:#e9f4ed;--red:#c83f45;--redbg:#fff0f0;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:14px 5%;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:14px 5%;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .logo{font-size:22px;font-weight:bold;color:var(--g);display:flex;align-items:center;gap:8px}
 .logo i{width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
 .wrap{max-width:860px;margin:20px auto;padding:0 14px}
@@ -117,6 +118,15 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
 .account{background:linear-gradient(135deg,#fff,#f4faf6)}
 @keyframes float{50%{transform:translate(18px,26px) scale(1.06)}}
 @keyframes spinSlow{to{transform:rotate(360deg)}}
+
+/* ===== مؤشر المزامنة اللحظية ===== */
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#2bb673;animation:pulse 1.6s infinite}
+.live[data-s=work] i{background:#e0a43a}
+.live[data-s=err] i{background:var(--red);animation:none}
+.stat.flash{animation:flash .9s}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes flash{from{box-shadow:0 0 0 4px #2bb67355}}
 </style>
 </head>
 <body>
@@ -142,6 +152,7 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
 
 <header>
  <div class="logo"><i>🏦</i>بنك العائلة</div>
+ <span id="live" class="live" data-s="ok"><i></i><b>متصل لحظيًا</b></span>
  <button id="logoutBtn" class="light hidden" data-act="logout">خروج</button>
 </header>
 
@@ -303,6 +314,9 @@ const cats=["🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","
 const allowed=[25,50,75,100,150,200,250,500,1000];
 const $=id=>document.getElementById(id);
 
+/* ===== إعداد المزامنة بين الأجهزة (Supabase) — اتركه فارغًا للعمل محليًا ===== */
+const SB_URL="",SB_KEY="";
+
 /* تخزين آمن: لا يكسر الصفحة إذا كان التخزين محظورًا */
 const store={
  get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
@@ -312,6 +326,7 @@ const store={
 
 let token=store.get("family_token"),role=store.get("family_role");
 let account=null,accounts=[],transferType="",selectedPoints=25,busy=false,closeTimer=null,toastTimer=null;
+let selfOp=false,syncTimer=null,liveTimer=null;
 
 /* ---------- أدوات ---------- */
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -333,7 +348,12 @@ function toast(text,err){
  const t=$("toast");
  t.textContent=text;t.className=err?"err":"";
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>t.classList.add("hidden"),2200);
+ toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
+}
+function setLive(s,t){const e=$("live");e.dataset.s=s;e.querySelector("b").textContent=t}
+function settleLive(){
+ clearTimeout(liveTimer);
+ liveTimer=setTimeout(()=>setLive(navigator.onLine?"ok":"err",navigator.onLine?"متصل لحظيًا":"غير متصل"),1500);
 }
 
 /* نافذة تأكيد خاصة (confirm الافتراضي يُحظر في بعض البيئات فيعيد false بصمت) */
@@ -347,8 +367,9 @@ function ask(text){
  });
 }
 
-/* ---------- خادم محلي بديل: كل البيانات داخل المتصفح ---------- */
+/* ---------- قاعدة البيانات: محلية + قناة بث فورية بين النوافذ ---------- */
 const DB_KEY="family_bank_db";
+const bc=("BroadcastChannel" in window)?new BroadcastChannel("family_bank_sync"):null;
 let DB=null;
 function dbInit(){
  try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
@@ -365,11 +386,11 @@ function dbInit(){
  }
  return DB;
 }
-function dbSave(){store.set(DB_KEY,JSON.stringify(DB))}
+function dbSave(){store.set(DB_KEY,JSON.stringify(DB));try{bc&&bc.postMessage(Date.now())}catch(e){}}
 const r3=n=>Math.round(n*1000)/1000;
 const pub=u=>({username:u.username,display_name:u.display_name,balance:u.balance,points:u.points,is_blocked:u.is_blocked});
 
-async function api(action,data={}){
+async function apiRaw(action,data={}){
  const d=dbInit();
  const fail=m=>{throw Error(m)};
  const sess=d.sessions[token];
@@ -415,6 +436,7 @@ async function api(action,data={}){
   case "sendMoney":{
    const u=needUser();dup();const a=pos(data.amount);
    const to=d.users[u.username==="azooz"?"sahab":"azooz"];
+   if(!to||to.username===u.username)fail("لا يمكن التحويل لنفس الحساب");
    if(to.is_blocked)fail("حساب المستلم موقوف");
    if(u.balance+1e-9<a)fail("رصيدك غير كافٍ");
    u.balance=r3(u.balance-a);to.balance=r3(to.balance+a);dbSave();return{};
@@ -423,6 +445,7 @@ async function api(action,data={}){
    const u=needUser();dup();const p=pos(data.points);
    if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
    const to=d.users[u.username==="azooz"?"sahab":"azooz"];
+   if(!to||to.username===u.username)fail("لا يمكن التحويل لنفس الحساب");
    if(to.is_blocked)fail("حساب المستلم موقوف");
    if(u.points<p)fail("رصيد نقاطك غير كافٍ");
    u.points-=p;to.points+=p;dbSave();return{};
@@ -465,6 +488,37 @@ async function api(action,data={}){
  }
 }
 
+/* ---------- طبقة المزامنة: قفل ذرّي + Supabase اختياري ---------- */
+let sb=null,ver=0;
+if(SB_URL&&SB_KEY&&window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}}
+
+async function pull(){
+ const{data,error}=await sb.from("bank").select("data,version").eq("id",1).single();
+ if(error)throw Error("تعذر الاتصال بالخادم");
+ ver=data.version;
+ if(data.data&&data.data.users)store.set(DB_KEY,JSON.stringify(data.data));
+}
+async function push(){
+ const{data,error}=await sb.from("bank").update({data:DB,version:ver+1}).eq("id",1).eq("version",ver).select("version");
+ if(error)throw Error("تعذر الاتصال بالخادم");
+ if(!data.length)return false; /* تعارض: أحدهم سبقك */
+ ver=data[0].version;return true;
+}
+function api(action,data){
+ const go=async()=>{
+  if(!sb)return apiRaw(action,data);
+  for(let i=0;i<5;i++){
+   await pull();
+   const before=store.get(DB_KEY);
+   const res=await apiRaw(action,data);
+   if(store.get(DB_KEY)===before)return res; /* قراءة فقط */
+   if(await push())return res;
+  }
+  throw Error("الخادم مشغول، حاول مرة أخرى");
+ };
+ return(navigator.locks&&navigator.locks.request)?navigator.locks.request("family_bank_lock",go):go();
+}
+
 /* ---------- نافذة العملية ---------- */
 function showOp(title,text){
  clearTimeout(closeTimer);
@@ -491,10 +545,15 @@ function closeOp(){
 }
 async function run(title,text,okTitle,okText,fn){
  if(busy)return false;
- busy=true;
- try{await fn();toast("✓ "+okText);return true}
- catch(e){toast(e.message||"حدث خطأ",true);return false}
- finally{busy=false}
+ busy=true;selfOp=true;setLive("work",title+"...");
+ try{await fn();toast("✓ "+okText);setLive("ok","تم لحظيًا ✓");settleLive();return true}
+ catch(e){
+  toast(!navigator.onLine?"لا يوجد اتصال، لم تتم العملية":(e.message||"حدث خطأ"),true);
+  setLive("err","فشلت العملية");settleLive();
+  if(token)load().catch(()=>{}); /* إعادة مزامنة آمنة بعد الفشل */
+  return false;
+ }
+ finally{busy=false;selfOp=false}
 }
 
 /* ---------- التنقل ---------- */
@@ -525,8 +584,16 @@ async function load(){
   accounts=d.accounts||[];
   renderAccounts();
  }else{
+  const prev=account;
   account=d.account;
   if(!account||account.is_blocked)throw Error("الحساب موقوف أو غير موجود");
+  /* تنبيه المستلم عند وصول تحويل من الطرف الآخر */
+  if(prev&&prev.username===account.username&&!selfOp){
+   const db=account.balance-prev.balance,dp=account.points-prev.points;
+   if(db>0.0001){toast("💰 وصلك "+money(db));$("balance").parentElement.classList.add("flash")}
+   if(dp>0){toast("⭐ وصلتك "+dp+" نقطة");$("points").parentElement.classList.add("flash")}
+   setTimeout(()=>document.querySelectorAll(".stat.flash").forEach(x=>x.classList.remove("flash")),1000);
+  }
   $("admin").classList.add("hidden");
   $("userTabs").classList.remove("hidden");
   $("name").textContent=account.display_name||account.username;
@@ -573,7 +640,7 @@ const A={
   const ok=await run("جاري تسجيل الدخول","نتحقق من بيانات الحساب...","تم تسجيل الدخول بنجاح","أهلًا بك في بنك العائلة.",async()=>{
    const d=await api(admin?"mamaLogin":"login",{pin,username:$("username").value});
    if(!d.token)throw Error("لم يرجع الخادم رمز الدخول");
-   token=d.token;role=d.role||(admin?"admin":"user");account=d.account;
+   token=d.token;role=d.role||(admin?"admin":"user");account=null;
    store.set("family_token",token);store.set("family_role",role);
    await load();
   });
@@ -741,10 +808,36 @@ $("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
 if(token&&role){
  load().catch(e=>{clearSession();toast(e.message||"تعذر فتح الحساب، سجّل الدخول من جديد",true)});
 }
-/* تحديث تلقائي لحظي عند تغيّر البيانات من نافذة أخرى */
-window.addEventListener("storage",e=>{
- if(e.key===DB_KEY&&token&&role&&!$("app").classList.contains("hidden"))load().catch(()=>{});
-});
+
+/* ---------- التحديث اللحظي ---------- */
+function scheduleRefresh(){
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(async()=>{
+  if(!token||!role||busy||$("app").classList.contains("hidden"))return;
+  try{await load();setLive("ok","متصل لحظيًا")}
+  catch(e){clearSession();toast(e.message||"انتهت الجلسة",true)}
+ },30);
+}
+if(bc)bc.onmessage=scheduleRefresh;
+window.addEventListener("storage",e=>{if(e.key===DB_KEY)scheduleRefresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleRefresh()});
+window.addEventListener("focus",scheduleRefresh);
+window.addEventListener("online",()=>{setLive("ok","متصل لحظيًا");scheduleRefresh()});
+window.addEventListener("offline",()=>setLive("err","غير متصل"));
+window.addEventListener("pagehide",()=>{try{bc&&bc.close()}catch(e){}});
+
+/* اشتراك Supabase Realtime (يعمل فقط عند ضبط SB_URL و SB_KEY) */
+if(sb){
+ const ch=sb.channel("bank-live")
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"bank"},p=>{
+   ver=p.new.version;store.set(DB_KEY,JSON.stringify(p.new.data));scheduleRefresh();
+  })
+  .subscribe(s=>{
+   if(s==="SUBSCRIBED")setLive("ok","متصل لحظيًا");
+   else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s))setLive("err","انقطع الاتصال");
+  });
+ window.addEventListener("pagehide",()=>{try{sb.removeChannel(ch)}catch(e){}}); /* تنظيف الاشتراك */
+}
 })();
 </script>
 </body>
