@@ -1,449 +1,860 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>المباني العالمية</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<title>بنك العائلة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--g:#0F4C3A;--g2:#14604A;--gl:#E8F0EC;--bg:#F4F6F5;--b:#D9DEE2;--t:#1F2937;--m:#5B6573;--r:#A32020;--rad:10px;--sp:16px;--sh:0 1px 2px rgba(15,76,58,.06),0 2px 8px rgba(15,76,58,.05);--sh2:0 4px 16px rgba(15,76,58,.12)}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
-button,input,select,textarea{font:inherit}
-a{color:var(--g)}
-:focus-visible{outline:3px solid #8DB8A5;outline-offset:2px}
-.btn{background:#E3EEE8;color:var(--g);border:1px solid #9FC0AF;border-radius:var(--rad);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;transition:background .15s,box-shadow .15s}
-.btn:hover{background:#D5E6DC;box-shadow:var(--sh)}.btn.o{background:#fff;border-color:#C3D0C9}.btn.o:hover{background:#F3F7F5}.btn.d{background:#FBECEC;color:var(--r);border-color:#E3B9B9}.btn.d:hover{background:#F6DCDC}.btn:disabled{opacity:.5;cursor:default}.btn.w{width:100%}.btn.sm{min-height:36px;padding:4px 12px;font-size:13px}
-input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--b);border-radius:var(--rad);background:#fff;color:var(--t);font-size:16px;transition:border-color .15s,box-shadow .15s}
-input:hover,select:hover,textarea:hover{border-color:#B6C4BC}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
-label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
-h2{margin:0;color:var(--g);font-size:21px}h3{margin:0 0 10px;color:var(--g);font-size:16px}
-small{color:var(--m)}
-.card{background:#fff;border:1px solid var(--b);border-radius:var(--rad);padding:var(--sp);margin-bottom:var(--sp);box-shadow:var(--sh)}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:var(--sp)}
-.stat{text-align:center;margin:0}.stat b{display:block;font-size:28px;color:var(--g);line-height:1.3}.stat span{color:var(--m);font-size:13px}
-button.stat{font:inherit;cursor:pointer;width:100%}button.stat:hover{box-shadow:var(--sh2)}button.stat.on{border-color:var(--g);background:var(--gl)}
-header{background:#fff;border-bottom:3px solid var(--g);padding:10px var(--sp);padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:var(--sh)}
-header .brand{font-weight:700;color:var(--g);font-size:18px;display:flex;align-items:center;gap:10px}header .sp{flex:1}
-.logo{object-fit:contain;max-width:100%;display:inline-block;vertical-align:middle}.mono{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--g);color:#fff;font-weight:700;flex:0 0 auto}
-.pronly .logo,.pronly .mono{margin-bottom:6px}
-#nav{display:flex;gap:6px;flex-wrap:wrap}#nav button{background:#fff;border:1px solid var(--b);color:var(--t);border-radius:var(--rad);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600;transition:background .15s}
-#nav button:hover{background:#F3F7F5}#nav button.on{background:#D5E6DC;border-color:#7FA895;color:var(--g)}
-main{max-width:1200px;margin:0 auto;padding:var(--sp)}
-#login{max-width:380px;margin:8vh auto;padding:0 14px}#app{display:none}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #eceff1;white-space:nowrap}th{background:#F9FAFB;color:var(--m);font-weight:600}tr.rw{cursor:pointer}tr.rw:hover td,tr.rw:focus td{background:#F6FAF8}
-.tag{background:var(--gl);color:var(--g);border-radius:6px;padding:2px 10px;font-size:12px;font-weight:600;vertical-align:middle}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.bar>*{flex:1;min-width:130px}.bar>.btn,.bar>h2{flex:0 0 auto;min-width:0}.bar>.sp{flex:1;min-width:0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-.cards{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.tile{border-right:5px solid var(--g);min-height:120px;display:flex;flex-direction:column;gap:6px;margin:0;cursor:pointer;text-decoration:none;color:var(--t);transition:box-shadow .15s,transform .15s}
-.tile:hover{box-shadow:var(--sh2);transform:translateY(-1px)}.tile .n{font-size:19px;font-weight:700;color:var(--g)}.tile .act{margin-top:auto;padding-top:8px}
-.hero{text-align:center;padding:28px var(--sp)}.hero p{color:var(--m);margin:8px 0 0}
-.cl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--b);border-radius:var(--rad);margin-bottom:10px;background:#fff;transition:box-shadow .15s,border-color .15s}
-.cl:hover{border-color:#B6C4BC;box-shadow:var(--sh)}
-.cl .cm{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}.cl .cn{font-weight:700;font-size:16px;text-decoration:none;color:var(--g)}.cl .cn:hover{text-decoration:underline}
-.cl .cs{flex:0 0 170px}.cl .ca{display:flex;gap:6px;flex-wrap:wrap}
-.rs{color:var(--r);font-size:13px}
-.kvs{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0}.kv{display:flex;flex-direction:column;line-height:1.3}.kv b{font-weight:600;font-size:13px;color:var(--t)}.kv i{font-style:normal;font-size:11px;color:var(--m)}
-.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}.fbar .q{flex:2 1 220px;position:relative}.fbar .q input{padding-inline-start:38px}.fbar .q:before{content:"🔍";position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.6;pointer-events:none}.fbar select{flex:1 1 150px}.fbar small{flex:0 0 auto}
-.docs{display:grid;gap:var(--sp);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.docs iframe,.docs img{width:100%;height:220px;border:1px solid var(--b);border-radius:var(--rad);object-fit:contain}
-.brow{display:flex;align-items:center;gap:10px;margin:10px 0}.brow>span:first-child{width:120px;font-size:14px}.brow .tr{flex:1;background:#EEF1F0;border-radius:6px;height:16px;overflow:hidden}.brow .fl{height:100%}.brow b{width:36px;text-align:left}
-#modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50;padding:12px;overflow-y:auto}#modal>div{background:#fff;border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}#modal>div:focus{outline:none}
-#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:99;pointer-events:none}#toast div{background:var(--g);color:#fff;padding:10px 16px;border-radius:var(--rad);box-shadow:var(--sh2)}#toast .e{background:var(--r)}
-#lock{position:fixed;inset:0;background:#fff;z-index:200;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
-#lock h1{color:var(--r);margin:0 0 8px}#lock p{color:var(--m);margin:6px 0}#lk{font-size:64px;font-weight:700;color:var(--g);direction:ltr;margin-top:10px}
-.spin{text-align:center;padding:30px;color:var(--m)}
-#ld{position:fixed;inset:0;background:#ffffffd9;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--g);font-weight:700}
-#ld i{width:46px;height:46px;border:5px solid var(--gl);border-top-color:var(--g);border-radius:50%;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
-.why{background:#FDF2F2;border:1px solid #F0C9C9;color:var(--r);border-radius:var(--rad);padding:10px 12px;margin-top:10px}
-.srow{display:flex;gap:6px;margin-bottom:6px}.srow input{flex:1;min-width:0}.srow .btn{flex:0 0 auto}
-.pdfn,.pronly{display:none}
-#off{position:fixed;top:0;left:0;right:0;z-index:500;background:var(--r);color:#fff;text-align:center;padding:10px 14px;font-weight:700;display:none}
-body.offline #off{display:block}body.offline header{top:42px}
-#splash{position:fixed;inset:0;background:#fff;z-index:400;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .35s}#splash.off{opacity:0;pointer-events:none}
-#splash .sb{width:150px;height:4px;background:var(--gl);border-radius:4px;overflow:hidden;margin:22px auto 10px}#splash .sb:after{content:"";display:block;height:100%;width:40%;background:var(--g);border-radius:4px;animation:slide 1.1s ease-in-out infinite}@keyframes slide{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}#splash p{margin:0;color:var(--m);font-size:14px}
-@media(max-width:900px){.cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+:root{--g:#176b45;--g2:#0f4f33;--bg:#f3f6f4;--card:#fff;--line:#e2eae5;--ink:#1d2822;--mut:#6f7c74;--soft:#e9f4ed;--red:#c83f45;--redbg:#fff0f0;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:14px 5%;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-size:22px;font-weight:bold;color:var(--g);display:flex;align-items:center;gap:8px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
+.wrap{max-width:860px;margin:20px auto;padding:0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 2px #0000000a}
+h2{font-size:20px;margin:0 0 16px}
+h3{font-size:16px;margin:0 0 10px}
+label{font-size:14px;color:var(--mut)}
+.muted{font-size:13px;color:var(--mut)}
+input,select,button{font:inherit}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;margin:7px 0 12px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #176b4522}
+button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;transition:transform .12s,background .15s,box-shadow .15s,opacity .15s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #0000001a}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button:focus-visible{outline:3px solid #176b4555;outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btn{background:var(--g);color:#fff;font-weight:bold}
+.btn:hover:not(:disabled){background:var(--g2)}
+.light{background:var(--soft);color:var(--g)}
+.danger{background:var(--redbg);color:var(--red)}
+.full{width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.stat span{display:block;color:var(--mut);font-size:14px;margin-bottom:8px}
+.stat strong{font-size:26px;color:var(--g);word-break:break-word}
+.stat.main{background:linear-gradient(135deg,var(--g),var(--g2));border:0}
+.stat.main span{color:#cfeadc}.stat.main strong{color:#fff}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.tab.active{background:var(--g);color:#fff;border-color:var(--g)}
+.hidden{display:none!important}
+.category{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;transition:box-shadow .2s,border-color .2s}
+.category:hover{border-color:#bcd6c6;box-shadow:0 4px 14px #176b4512}
+.category-title{font-size:17px;font-weight:bold;margin-bottom:6px}
+.store-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.admin-box{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;min-width:0;display:flex;flex-direction:column;justify-content:space-between;min-height:190px}
+.admin-box h3{min-height:30px}
+.admin-box input,.admin-box select{margin:8px 0}
+.admin-box button{width:100%;margin-top:auto}
+.account{padding:16px;border:1px solid var(--line);border-radius:13px;margin:10px 0}
+.account p{margin:4px 0}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--g);margin-inline-start:8px}
+.badge.off{background:var(--redbg);color:var(--red)}
+.message{padding:12px;border-radius:10px;margin-top:10px;background:#eaf7ee;color:var(--g);animation:pop .2s}
+.error{background:var(--redbg);color:#b52e35}
+.notice{background:#f0f7f2;color:var(--g);padding:13px;border-radius:11px;margin:12px 0}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.point-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.point-btn{background:var(--soft);color:var(--g);border:1px solid #d5e8dc;font-weight:bold}
+.point-btn.active{background:var(--g);color:#fff}
+.convert-preview{padding:17px;border:1px solid var(--line);border-radius:13px;margin:15px 0}
+.convert-preview span{display:block;color:var(--mut);margin-bottom:6px}
+.convert-preview strong{font-size:25px;color:var(--g)}
+.ov{position:fixed;inset:0;background:rgba(20,35,27,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
+.card{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 15px 50px #0003;animation:pop .2s}
+.card h3{font-size:19px;margin:0 0 8px}
+.card p{color:var(--mut);font-size:14px;margin:0 0 16px}
+.row{display:flex;gap:10px}.row button{flex:1}
+.loader{width:43px;height:43px;border:4px solid #e3eee7;border-top-color:var(--g);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+.ok{width:48px;height:48px;border-radius:50%;background:#e5f5e9;color:var(--g);font-size:28px;font-weight:bold;display:grid;place-items:center;margin:0 auto 14px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#202923;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;max-width:90%;font-size:14px;animation:pop .2s}
+#toast.err{background:#b52e35}
+.money-input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
 @media(max-width:640px){
-:root{--sp:12px}
-body{font-size:14px}
-header{gap:8px}header .brand{font-size:16px}
-#nav{order:3;flex:1 1 100%;flex-wrap:nowrap}#nav button{flex:1;padding:8px 6px;font-size:14px}
-.two{grid-template-columns:1fr}
-.bar>*{flex:1 1 100%}.bar>.btn,.bar>h2{flex:1 1 auto}.bar>h2{flex-basis:100%}.bar>.sp{display:none}
-.cl .cs{flex:1 1 100%}.cl .ca{flex:1 1 100%}.cl .ca .btn{flex:1}
-.grid{grid-template-columns:repeat(2,1fr)}
-.brow>span:first-child{width:92px;font-size:13px}
-.hero{padding:20px var(--sp)}
-#modal{align-items:flex-start}#modal>div{padding:16px;max-height:none;margin:8px 0}
+ .stats,.grid,.store-grid{grid-template-columns:1fr}
+ .stat strong{font-size:24px}
+ .admin-box{min-height:180px;padding:11px}
+ .admin-grid{gap:9px}
 }
-@media(max-height:520px) and (orientation:landscape){
-header{position:static}#nav{order:0;flex:0 1 auto;flex-wrap:wrap}#nav button{padding:4px 12px;min-height:36px}
-#modal{align-items:flex-start}#modal>div{max-height:none;margin:4px auto}
-#login{margin:2vh auto}.hero{padding:14px var(--sp)}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
-@media print{header,.noprint,#toast,#ld,#modal,#off{display:none!important}body{background:#fff}main{padding:0}.card{break-inside:avoid;box-shadow:none}.docs iframe{display:none}.pdfn,.pronly{display:block}}
-</style></head><body>
-<div id="off" role="alert">⚠ لا يوجد اتصال بالإنترنت — تحقق من الشبكة وحاول مرة أخرى</div><div id="ld"><i></i><span>جارٍ التنفيذ… الرجاء الانتظار</span></div><div id="toast" aria-live="polite"></div><div id="modal"><div id="mb" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<div id="splash"><div><div class="sl"></div><div class="sb"></div><p>جارٍ التحميل…</p></div></div>
-<div id="lock"><div><h1>تم حظرك مؤقتاً</h1><p>تجاوزت عدد المحاولات المسموحة للرقم الموحد</p><p>الوقت المتبقي للمحاولة من جديد</p><div id="lk">00:00</div></div></div>
-<div id="login"><div class="card" id="lbox"></div></div>
-<div id="app">
-<header><span class="brand" id="brand"></span><span class="sp"></span><button class="btn o sm" onclick="askLogout()">خروج</button><nav id="nav"></nav></header>
-<main id="view"></main></div>
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== خلفية وزخارف ===== */
+body{background:linear-gradient(160deg,#eaf5ee 0%,#f6f9f7 45%,#e6f1f6 100%);background-attachment:fixed;position:relative;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg span{position:absolute;display:block}
+.bg .c1{width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7fd1a3,#176b4533);top:-120px;right:-100px;opacity:.55;animation:float 14s ease-in-out infinite}
+.bg .c2{width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd88a,#ffb84d22);bottom:-90px;left:-70px;opacity:.55;animation:float 17s ease-in-out infinite reverse}
+.bg .c3{width:150px;height:150px;border-radius:38% 62% 55% 45%;background:linear-gradient(135deg,#9fd8f0,#5aa9d633);top:42%;left:-50px;opacity:.5;animation:float 20s ease-in-out infinite}
+.bg .c4{width:90px;height:90px;border-radius:24px;border:3px solid #176b4526;top:18%;left:12%;transform:rotate(18deg);animation:spinSlow 40s linear infinite}
+.bg .c5{width:60px;height:60px;border-radius:50%;border:3px dashed #e0a43a55;bottom:22%;right:9%;animation:spinSlow 50s linear infinite reverse}
+.bg .dots{inset:0;background-image:radial-gradient(#176b4518 1.4px,transparent 1.5px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+header,.wrap{position:relative;z-index:1}
+header{position:sticky;z-index:50;box-shadow:0 4px 20px #176b4510}
+.logo i{background:linear-gradient(135deg,#22a066,#0f4f33);box-shadow:0 4px 10px #176b4540}
+.panel{background:rgba(255,255,255,.88);backdrop-filter:blur(6px);box-shadow:0 8px 28px #176b450d,0 1px 2px #0000000a}
+#login{border-top:5px solid var(--g);text-align:start}
+#login h2::before{content:"🏦";display:block;font-size:42px;margin-bottom:6px}
+.stat{transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 8px 20px #176b4518}
+.stat.main{background:linear-gradient(135deg,#1f8a5a,#0f4f33);position:relative;overflow:hidden}
+.stat.main::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff1a;left:-30px;bottom:-50px}
+.stat:not(.main)::before{content:"";display:block;width:34px;height:4px;border-radius:4px;background:var(--g);margin-bottom:10px;opacity:.5}
+.category-title{display:flex;align-items:center;gap:6px}
+.category{border-top:3px solid #bcd6c6}
+.tab{border-radius:99px;padding:10px 18px}
+h2{display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+#login h2::after{display:none}
+.account{background:linear-gradient(135deg,#fff,#f4faf6)}
+@keyframes float{50%{transform:translate(18px,26px) scale(1.06)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+/* ===== مؤشر المزامنة اللحظية ===== */
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#2bb673;animation:pulse 1.6s infinite}
+.live[data-s=work] i{background:#e0a43a}
+.live[data-s=err] i{background:var(--red);animation:none}
+.stat.flash{animation:flash .9s}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes flash{from{box-shadow:0 0 0 4px #2bb67355}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="dots"></span><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span><span class="c5"></span></div>
+
+<div id="operationOverlay" class="ov hidden" role="alertdialog" aria-live="polite">
+ <div class="card">
+  <div id="operationLoader" class="loader"></div>
+  <div id="operationSuccess" class="ok hidden">✓</div>
+  <h3 id="operationTitle">جاري تنفيذ العملية</h3>
+  <p id="operationText">يرجى الانتظار...</p>
+  <button id="operationClose" class="btn full hidden" data-act="closeOp">حسنًا</button>
+ </div>
+</div>
+
+<div id="confirmOv" class="ov hidden" role="dialog">
+ <div class="card">
+  <h3>تأكيد</h3>
+  <p id="cfText"></p>
+  <div class="row"><button id="cfYes" class="btn">تأكيد</button><button id="cfNo" class="light">إلغاء</button></div>
+ </div>
+</div>
+
+<header>
+ <div class="logo"><i>🏦</i>بنك العائلة</div>
+ <span id="live" class="live" data-s="ok"><i></i><b>متصل لحظيًا</b></span>
+ <button id="logoutBtn" class="light hidden" data-act="logout">خروج</button>
+</header>
+
+<div id="login" class="panel wrap" style="max-width:400px;margin-top:50px">
+ <h2 style="text-align:center">تسجيل الدخول</h2>
+ <label for="loginType">نوع الحساب</label>
+ <select id="loginType">
+  <option value="user">فرد من العائلة</option>
+  <option value="admin">ماما</option>
+ </select>
+ <div id="userBox">
+  <label for="username">الحساب</label>
+  <select id="username">
+   <option value="azooz">عزوز</option>
+   <option value="sahab">سحاب</option>
+  </select>
+ </div>
+ <label for="pin">الرقم السري</label>
+ <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرقم السري">
+ <button id="loginBtn" class="btn full" data-act="login">دخول</button>
+ <div id="loginMsg"></div>
+</div>
+
+<div id="app" class="wrap hidden">
+ <div class="tabs" id="userTabs">
+  <button class="tab active" data-act="tab" data-arg="home">الرئيسية</button>
+  <button class="tab" data-act="tab" data-arg="transfer">تحويل</button>
+  <button class="tab" data-act="tab" data-arg="convert">تحويل النقاط</button>
+  <button class="tab" data-act="tab" data-arg="store">المتجر</button>
+  <button class="tab" data-act="tab" data-arg="settings">الإعدادات</button>
+ </div>
+
+ <div id="home" class="panel">
+  <h2>حسابي</h2>
+  <div class="stats">
+   <div class="stat"><span>اسم الحساب</span><strong id="name">—</strong></div>
+   <div class="stat main"><span>الرصيد</span><strong id="balance">0.00 ر.س</strong></div>
+   <div class="stat"><span>النقاط</span><strong id="points">0 نقطة</strong></div>
+  </div>
+ </div>
+
+ <div id="transfer" class="panel hidden">
+  <h2>تحويل</h2>
+  <p class="muted">اختر نوع التحويل، والمستلم يتحدد تلقائيًا.</p>
+  <div class="grid">
+   <button class="btn" data-act="prepTransfer" data-arg="money">تحويل فلوس</button>
+   <button class="light" data-act="prepTransfer" data-arg="points">تحويل نقاط</button>
+  </div>
+  <div id="transferBox" class="hidden" style="margin-top:18px">
+   <h3 id="transferTitle"></h3>
+   <div id="receiver" class="notice"></div>
+   <input id="transferAmount" type="text" autocomplete="off" placeholder="أدخل المبلغ أو النقاط">
+   <button id="sendTransferBtn" class="btn full" data-act="sendTransfer">تأكيد التحويل</button>
+   <div id="transferMsg"></div>
+  </div>
+ </div>
+
+ <div id="convert" class="panel hidden">
+  <h2>تحويل النقاط</h2>
+  <p class="muted">اختر عدد النقاط اللي تبي تحوّلها.</p>
+  <div class="point-buttons" id="pointButtons">
+   <button class="point-btn active" data-act="pts" data-arg="25">25</button>
+   <button class="point-btn" data-act="pts" data-arg="50">50</button>
+   <button class="point-btn" data-act="pts" data-arg="75">75</button>
+   <button class="point-btn" data-act="pts" data-arg="100">100</button>
+   <button class="point-btn" data-act="pts" data-arg="150">150</button>
+   <button class="point-btn" data-act="pts" data-arg="200">200</button>
+   <button class="point-btn" data-act="pts" data-arg="250">250</button>
+   <button class="point-btn" data-act="pts" data-arg="500">500</button>
+   <button class="point-btn" data-act="pts" data-arg="1000">1000</button>
+  </div>
+  <p>نقاطك الحالية: <b id="convertCurrent">0</b></p>
+  <div class="convert-preview">
+   <span>المبلغ بعد التحويل</span>
+   <strong id="convertValue">0.00 ر.س</strong>
+  </div>
+  <button id="convertBtn" class="btn full" data-act="convert">تأكيد تحويل النقاط</button>
+  <div id="convertMsg"></div>
+ </div>
+
+ <div id="store" class="panel hidden">
+  <h2>المتجر العائلي</h2>
+  <p class="muted">اكتب السعر فقط ثم اضغط شراء.</p>
+  <div id="storeItems" class="store-grid"></div>
+ </div>
+
+ <div id="settings" class="panel hidden">
+  <h2>الإعدادات</h2>
+  <h3>تغيير الرقم السري</h3>
+  <input id="oldPin" type="password" autocomplete="current-password" placeholder="الرقم الحالي">
+  <input id="newPin" type="password" autocomplete="new-password" placeholder="الرقم الجديد">
+  <button class="btn" data-act="changePin">حفظ</button>
+  <div id="pinMsg"></div>
+ </div>
+
+ <div id="admin" class="hidden">
+  <h2>إدارة ماما</h2>
+  <div class="tabs" id="adminTabs">
+   <button class="tab active" data-act="atab" data-arg="balances">إدارة الأرصدة</button>
+   <button class="tab" data-act="atab" data-arg="accountsPanel">الحسابات</button>
+   <button class="tab" data-act="atab" data-arg="settingsPanel">الإعدادات</button>
+  </div>
+
+  <section id="admin-balances" class="panel">
+   <h2>إدارة الأرصدة</h2>
+   <label for="target">الحساب المستهدف</label>
+   <select id="target">
+    <option value="azooz">عزوز</option>
+    <option value="sahab">سحاب</option>
+   </select>
+   <div class="admin-grid">
+    <div class="admin-box">
+     <h3>زيادة نقاط</h3>
+     <select id="addPoints"></select>
+     <button class="btn" data-act="admin" data-arg="points|add|addPoints">زيادة النقاط</button>
+    </div>
+    <div class="admin-box">
+     <h3>خصم نقاط</h3>
+     <select id="removePoints"></select>
+     <button class="danger" data-act="admin" data-arg="points|subtract|removePoints">خصم النقاط</button>
+    </div>
+    <div class="admin-box">
+     <h3>زيادة فلوس</h3>
+     <input id="addMoney" class="money-input" type="text" inputmode="decimal" placeholder="0.00">
+     <button class="btn" data-act="admin" data-arg="balance|add|addMoney">زيادة الرصيد</button>
+    </div>
+    <div class="admin-box">
+     <h3>خصم فلوس</h3>
+     <input id="removeMoney" class="money-input" type="text" inputmode="decimal" placeholder="0.00">
+     <button class="danger" data-act="admin" data-arg="balance|subtract|removeMoney">خصم الرصيد</button>
+    </div>
+   </div>
+   <div id="adminMsg"></div>
+  </section>
+
+  <section id="admin-accountsPanel" class="panel hidden">
+   <h2>الحسابات</h2>
+   <div id="accounts"></div>
+  </section>
+
+  <section id="admin-settingsPanel" class="panel hidden">
+   <h2>الإعدادات</h2>
+   <h3>تغيير رقم ماما السري</h3>
+   <input id="adminOldPin" type="password" placeholder="الرقم الحالي">
+   <input id="adminNewPin" type="password" placeholder="الرقم الجديد">
+   <button class="btn" data-act="adminPin">حفظ الرقم</button>
+   <div id="adminPinMsg"></div>
+  </section>
+ </div>
+</div>
+
+<div id="toast" class="hidden"></div>
 
 <script>
-const setNet = () => document.body.classList.toggle("offline", !navigator.onLine);
-window.addEventListener("offline", setNet);
-window.addEventListener("online", () => { setNet(); toast("عاد الاتصال بالإنترنت") });
-setNet();
-const SUPABASE_URL = "https://cursiwpgzaisednzpjsi.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
-const FN = SUPABASE_URL + "/functions/v1/smooth-endpoint";
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const norm = s => String(s ?? "").toLowerCase().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
-const STATUS = ["جديد", "قيد المعالجة", "بانتظار المستندات", "مكتمل", "مرفوض"];
-const CLR = { "جديد": "#3E7C67", "قيد المعالجة": "#8FB3A5", "بانتظار المستندات": "#C5D8CF", "مكتمل": "#0F4C3A", "مرفوض": "#A32020" };
-const DOCS = ["تعريف بالراتب", "مدد وأجور", "مستندات أخرى", "مستندات أخرى (2)"], DOCL = { "مستندات أخرى": "مُلم", "مستندات أخرى (2)": "مستندات أخرى" };
-let ME = null, STAFF = [], STAFF_OK = false, LAST = {}, SCR = {}, _rs = 0, FILT = { id: null, q: "", s: "" }, _ft = 0, KD = null, LT = 0;
-const fmt = d => d ? new Date(d).toLocaleString("ar-SA") : "";
-const load = () => '<div class="spin">جارٍ التحميل…</div>';
-const srcList = v => String(v || "").split("|").map(x => x.trim()).filter(Boolean);
-const findC = id => (window._all || []).find(x => x.id === id) || {};
-function toast(m, err) { const d = document.createElement("div"); d.textContent = m; if (err) d.className = "e"; $("#toast").append(d); setTimeout(() => d.remove(), 3500) }
+/* كل الكود داخل دالة مغلقة لتجنب تعارض الأسماء مع عناصر الصفحة (id) */
+(()=>{
+"use strict";
+const cats=["🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","🍫 حلويات وسناكات","🧸 ألعاب","🎮 ترفيه","🎁 هدايا","📚 كتب وقرطاسية","🎒 أدوات مدرسية","👕 ملابس وإكسسوارات","⚽ رياضة","🧴 عناية ونظافة","🏠 أغراض منزلية","🎨 هوايات وفنون","📱 إلكترونيات","🌟 أشياء متنوعة"];
+const allowed=[25,50,75,100,150,200,250,500,1000];
+const $=id=>document.getElementById(id);
 
-// ---------- الشعار (محذوف) ----------
-const logoHTML = () => "";
-$("#brand").innerHTML = logoHTML(46) + '<span>المباني العالمية</span>';
-$("#splash .sl").innerHTML = logoHTML(130);
-let _sp = 0;
-function showSplash() { clearTimeout(_sp); const e = $("#splash"); e.style.display = "flex"; void e.offsetWidth; e.classList.remove("off") }
-function hideSplash() { const e = $("#splash"); e.classList.add("off"); clearTimeout(_sp); _sp = setTimeout(() => { e.style.display = "none" }, 400) }
+/* ===== إعداد المزامنة بين الأجهزة (Supabase) — اتركه فارغًا للعمل محليًا ===== */
+const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co",SB_KEY="sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
 
-// ---------- النوافذ المنبثقة ----------
-function modal(h) { $("#mb").innerHTML = h; $("#modal").style.display = "flex"; $("#modal").scrollTop = 0; $("#mb").focus({ preventScroll: true }) }
-function closeM() { $("#modal").style.display = "none" }
-$("#modal").addEventListener("pointerdown", e => { if (e.target.id === "modal") closeM() });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal").style.display === "flex") closeM() });
+/* تخزين آمن: لا يكسر الصفحة إذا كان التخزين محظورًا */
+const store={
+ get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
 
-function log(t, d) { try { db.from("crm_activity_logs").insert({ user_id: ME.id, action_type: t, details: d }).then(() => { }, () => { }) } catch (e) { } }
-async function call(body) {
-  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
-  try {
-    const r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }, body: JSON.stringify(body), signal: ac.signal });
-    if (r.status === 404) return { error: "الدالة غير منشورة" };
-    const j = await r.json().catch(() => ({})); return { status: r.status, ...j };
-  } catch (e) { return { error: e.name === "AbortError" ? "انتهت المهلة، السيرفر لا يستجيب" : "تعذر الاتصال بالسيرفر" } }
-  finally { clearTimeout(tm) }
+let token=store.get("family_token"),role=store.get("family_role");
+let account=null,accounts=[],transferType="",selectedPoints=25,busy=false,closeTimer=null,toastTimer=null;
+let selfOp=false,syncTimer=null,liveTimer=null;
+
+/* ---------- أدوات ---------- */
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return Number(n||0).toFixed(2)+" ر.س"}
+function normalizeDigits(v){
+ return String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").trim();
 }
-let _busy = 0;
-async function run(fn) {
-  if (!navigator.onLine) return toast("لا يوجد اتصال بالإنترنت، تحقق من الشبكة", 1);
-  if (_busy) return; _busy = 1; $("#ld").style.display = "flex";
-  try { return await Promise.race([fn(), new Promise((_, rj) => setTimeout(() => rj(new Error("انتهت المهلة، حاول مرة أخرى")), 25000))]) } catch (e) { toast(e.message || "حدث خطأ", 1) } finally { _busy = 0; $("#ld").style.display = "none" }
+function toHalalas(raw){
+ raw=normalizeDigits(raw).replace(",",".");
+ if(!/^\d+(\.\d{1,2})?$/.test(raw))return null;
+ const p=raw.split(".");
+ const t=Number(p[0])*100+Number(((p[1]||"")+"00").slice(0,2));
+ return(Number.isSafeInteger(t)&&t>0&&t<=10000000)?t:null;
+}
+function msg(id,text,error){
+ $(id).innerHTML='<div class="message '+(error?"error":"")+'">'+esc(text)+"</div>";
+}
+function toast(text,err){
+ const t=$("toast");
+ t.textContent=text;t.className=err?"err":"";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
+}
+function setLive(s,t){const e=$("live");e.dataset.s=s;e.querySelector("b").textContent=t}
+function settleLive(){
+ clearTimeout(liveTimer);
+ liveTimer=setTimeout(()=>{const b=liveBase();navigator.onLine?setLive(b[0],b[1]):setLive("err","غير متصل")},1500);
 }
 
-// ---------- الحظر ----------
-function showLock(until) {
-  clearInterval(LT); $("#lock").style.display = "flex";
-  const tick = () => {
-    const s = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-    $("#lk").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-    if (s <= 0) { clearInterval(LT); $("#lock").style.display = "none"; try { localStorage.removeItem("crm_lock") } catch (e) { } }
-  };
-  LT = setInterval(tick, 500); tick();
-}
-function setLock(sec) { const u = Date.now() + sec * 1000; try { localStorage.setItem("crm_lock", u) } catch (e) { } showLock(u) }
-try { const u = +localStorage.getItem("crm_lock") || 0; if (u > Date.now()) showLock(u) } catch (e) { }
-
-// ---------- الدخول بالرقم الموحد ----------
-function stage1() {
-  hideSplash(); $("#login").style.display = "block"; $("#app").style.display = "none";
-  let pin = "", busy = false;
-  $("#lbox").innerHTML = `<div style="text-align:center">${logoHTML(120)}</div><h2 style="text-align:center;margin-top:8px">الرقم الموحد للشركة</h2><div id="dots" dir="ltr" style="display:flex;justify-content:center;gap:12px;margin:18px 0"></div><div id="pad" dir="ltr" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px"></div><button class="btn w" id="b1">دخول</button>`;
-  const draw = () => { $("#dots").innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<span style="width:16px;height:16px;border-radius:50%;border:2px solid var(--g);background:${i < pin.length ? "var(--g)" : "#fff"}"></span>`).join("") };
-  $("#pad").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "C"].map(k => `<button type="button" class="btn o" style="padding:12px;font-size:18px" data-k="${k}">${k}</button>`).join("");
-  const press = k => {
-    if (busy || $("#lock").style.display === "flex") return;
-    if (k === "⌫" || k === "Backspace") pin = pin.slice(0, -1); else if (k === "C") pin = ""; else if (/^\d$/.test(k) && pin.length < 6) pin += k;
-    draw(); if (pin.length === 6) go();
-  };
-  const go = async () => {
-    if (busy || $("#lock").style.display === "flex") return; if (!pin) return toast("أدخل الرقم الموحد", 1);
-    busy = true; $("#b1").disabled = true; const r = await call({ action: "login", code: pin });
-    if (r.session) {
-      showSplash(); document.removeEventListener("keydown", KD);
-      const { error } = await db.auth.setSession({ access_token: r.session.access_token, refresh_token: r.session.refresh_token });
-      if (!error) return boot(); toast(error.message, 1); hideSplash();
-      document.addEventListener("keydown", KD);
-    } else if (r.remaining) setLock(r.remaining); else toast(r.error || "الرقم الموحد غير صحيح", 1);
-    pin = ""; draw(); busy = false; $("#b1").disabled = false;
-  };
-  if (KD) document.removeEventListener("keydown", KD);
-  KD = e => { if (e.key === "Enter") go(); else if (e.key === "Backspace" || /^\d$/.test(e.key)) press(e.key) };
-  document.addEventListener("keydown", KD);
-  $("#pad").onclick = e => { const k = e.target.dataset.k; if (k !== undefined) press(k) };
-  $("#b1").onclick = go; draw();
-}
-function askLogout() { modal(`<h3>تسجيل الخروج</h3><p>هل تريد الخروج من المباني العالمية؟</p><div class="bar"><button class="btn d" onclick="logout()">نعم، خروج</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`) }
-async function logout() { await db.auth.signOut(); location.hash = ""; location.reload() }
-async function boot() {
-  const { data: { session } } = await db.auth.getSession(); if (!session) return stage1();
-  const { data, error } = await db.from("crm_employees").select("id,is_active").eq("auth_user_id", session.user.id).maybeSingle();
-  if (error || !data || !data.is_active) { await db.auth.signOut(); toast("تعذر فتح الجلسة، أعد الدخول", 1); return stage1() }
-  ME = data; $("#login").style.display = "none"; $("#app").style.display = "block";
-  $("#nav").innerHTML = [["home", "الرئيسية"], ["employees", "الموظفين"], ["stats", "الإحصائيات"]].map(([k, v]) => `<button data-k="${k}" onclick="go('${k}')">${v}</button>`).join("");
-  route(); setTimeout(hideSplash, 600);
+/* نافذة تأكيد خاصة (confirm الافتراضي يُحظر في بعض البيئات فيعيد false بصمت) */
+function ask(text){
+ return new Promise(res=>{
+  $("cfText").textContent=text;
+  $("confirmOv").classList.remove("hidden");
+  const done=v=>{$("confirmOv").classList.add("hidden");$("cfYes").onclick=$("cfNo").onclick=null;res(v)};
+  $("cfYes").onclick=()=>done(true);
+  $("cfNo").onclick=()=>done(false);
+ });
 }
 
-// ---------- التنقل (كل قسم يتذكر آخر صفحة وموضع التمرير) ----------
-const tabOf = h => { const k = (h || "").replace("#/", "").split("/")[0] || "home"; return { client: "employees", employee: "employees" }[k] || k };
-function go(k) {
-  const cur = location.hash || "#/home";
-  SCR[cur] = window.scrollY;
-  const t = tabOf(cur) === k ? "#/" + k : (LAST[k] || "#/" + k);
-  if (t === cur) return;
-  _rs = SCR[t] || 0; location.hash = t;
+/* ---------- قاعدة البيانات: محلية + قناة بث فورية بين النوافذ ---------- */
+const DB_KEY="family_bank_db";
+const bc=("BroadcastChannel" in window)?new BroadcastChannel("family_bank_sync"):null;
+let DB=null;
+function dbInit(){
+ try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
+ if(!DB||!DB.users){
+  DB={users:{
+   azooz:{username:"azooz",display_name:"عزوز",balance:0,points:0,is_blocked:false,pin:"1111"},
+   sahab:{username:"sahab",display_name:"سحاب",balance:0,points:0,is_blocked:false,pin:"1111"}
+  },mama:{pin:"1111"},sessions:{},done:[]};
+  dbSave();
+ }
+ if(DB.v!==2){ /* ترحيل لمرة واحدة: إعادة الأرقام السرية إلى 1111 مع الإبقاء على الأرصدة */
+  Object.values(DB.users).forEach(u=>u.pin="1111");
+  DB.mama=DB.mama||{};DB.mama.pin="1111";DB.sessions={};DB.v=2;dbSave();
+ }
+ return DB;
 }
-window.onhashchange = () => ME && route();
-function route() {
-  const p = location.hash.replace("#/", "").split("/"), k = p[0] || "home";
-  LAST[tabOf(location.hash)] = location.hash || "#/home";
-  const tab = tabOf(location.hash);
-  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === tab));
-  const f = { home, stats, employees, employee: empPage, client: profile }[k] || home;
-  $("#view").innerHTML = load(); window.scrollTo(0, 0);
-  f(p[1]).then(() => { if (_rs) { const y = _rs; _rs = 0; setTimeout(() => window.scrollTo(0, y), 60) } })
-    .catch(e => { $("#view").innerHTML = `<div class="card">حدث خطأ: ${esc(e.message)}</div>` });
-}
-async function getStaff(force) {
-  if (STAFF_OK && !force) return STAFF;
-  const { data, error } = await db.from("crm_staff").select("*").order("created_at"); if (error) throw error;
-  STAFF = data || []; STAFF_OK = true; return STAFF;
-}
-async function getClients(staffId) {
-  let q = db.from("crm_clients").select("*").order("created_at", { ascending: false });
-  if (staffId) q = q.eq("staff_id", staffId);
-  const { data, error } = await q; if (error) throw error; window._all = data || []; return window._all;
-}
-function exportXlsx(list, name) {
-  if (!window.XLSX) return toast("مكتبة Excel لم تُحمَّل، تحقق من الإنترنت", 1);
-  if (!list || !list.length) return toast("لا يوجد عملاء للتصدير", 1);
-  const rows = list.map(c => ({ "الاسم": c.full_name, "رقم الهوية": c.national_id || "", "الجوال": c.phone || "", "البريد": c.email || "", "الجنسية": c.nationality || "", "الوسيط": srcList(c.source).join("، "), "الحالة": c.status, "سبب الرفض": c.reject_reason || "", "ملاحظات": c.notes || "", "تاريخ الإضافة": fmt(c.created_at) }));
-  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "العملاء");
-  XLSX.writeFile(wb, name + "-" + new Date().toISOString().slice(0, 10) + ".xlsx");
+function dbSave(){store.set(DB_KEY,JSON.stringify(DB));try{bc&&bc.postMessage(Date.now())}catch(e){}}
+const r3=n=>Math.round(n*1000)/1000;
+const pub=u=>({username:u.username,display_name:u.display_name,balance:u.balance,points:u.points,is_blocked:u.is_blocked});
+
+async function apiRaw(action,data={}){
+ const d=dbInit();
+ const fail=m=>{throw Error(m)};
+ const sess=d.sessions[token];
+ const needUser=()=>{
+  if(!sess||sess.role!=="user")fail("انتهت الجلسة، سجّل الدخول من جديد");
+  const u=d.users[sess.username];
+  if(!u||u.is_blocked)fail("الحساب موقوف أو غير موجود");
+  return u;
+ };
+ const needAdmin=()=>{if(!sess||sess.role!=="admin")fail("هذه العملية لماما فقط")};
+ const dup=()=>{ /* منع تكرار نفس الطلب */
+  if(data.requestId){
+   if(d.done.includes(data.requestId))fail("تم تنفيذ هذه العملية مسبقًا");
+   d.done.push(data.requestId);if(d.done.length>200)d.done.shift();
+  }
+ };
+ const newToken=(role,username)=>{
+  const t=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+  d.sessions[t]={role,username};dbSave();return t;
+ };
+ const pos=n=>{n=Number(n);if(!isFinite(n)||n<=0)fail("قيمة غير صحيحة");return r3(n)};
+
+ switch(action){
+  case "login":{
+   const u=d.users[data.username];
+   if(!u||String(data.pin)!==u.pin)fail("الرقم السري غير صحيح");
+   if(u.is_blocked)fail("الحساب موقوف");
+   return{token:newToken("user",u.username),role:"user",account:pub(u)};
+  }
+  case "mamaLogin":
+   if(String(data.pin)!==d.mama.pin)fail("الرقم السري غير صحيح");
+   return{token:newToken("admin",""),role:"admin"};
+  case "getData":
+   if(!sess)fail("انتهت الجلسة، سجّل الدخول من جديد");
+   if(sess.role==="admin")return{accounts:Object.values(d.users).map(pub)};
+   return{account:pub(needUser())};
+  case "logout":delete d.sessions[token];dbSave();return{};
+  case "purchase":{
+   const u=needUser();dup();const a=pos(data.amount);
+   if(u.balance+1e-9<a)fail("رصيدك غير كافٍ");
+   u.balance=r3(u.balance-a);dbSave();return{};
+  }
+  case "sendMoney":{
+   const u=needUser();dup();const a=pos(data.amount);
+   const to=d.users[u.username==="azooz"?"sahab":"azooz"];
+   if(!to||to.username===u.username)fail("لا يمكن التحويل لنفس الحساب");
+   if(to.is_blocked)fail("حساب المستلم موقوف");
+   if(u.balance+1e-9<a)fail("رصيدك غير كافٍ");
+   u.balance=r3(u.balance-a);to.balance=r3(to.balance+a);dbSave();return{};
+  }
+  case "sendGift":{
+   const u=needUser();dup();const p=pos(data.points);
+   if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
+   const to=d.users[u.username==="azooz"?"sahab":"azooz"];
+   if(!to||to.username===u.username)fail("لا يمكن التحويل لنفس الحساب");
+   if(to.is_blocked)fail("حساب المستلم موقوف");
+   if(u.points<p)fail("رصيد نقاطك غير كافٍ");
+   u.points-=p;to.points+=p;dbSave();return{};
+  }
+  case "convertPoints":{
+   const u=needUser();dup();const p=pos(data.points);
+   if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
+   if(u.points<p)fail("رصيد نقاطك غير كافٍ");
+   u.points-=p;u.balance=r3(u.balance+p/200);dbSave();return{};
+  }
+  case "mamaAdjustBalance":case "mamaAdjustPoints":{
+   needAdmin();dup();
+   const u=d.users[data.username];if(!u)fail("الحساب غير موجود");
+   const sign=data.operation==="add"?1:data.operation==="subtract"?-1:fail("عملية غير معروفة");
+   if(action==="mamaAdjustBalance"){
+    const a=pos(data.amount);
+    if(sign<0&&u.balance+1e-9<a)fail("الرصيد أقل من المبلغ المطلوب خصمه");
+    u.balance=r3(u.balance+sign*a);
+   }else{
+    const p=pos(data.points);
+    if(!allowed.includes(p))fail("عدد نقاط غير معتمد");
+    if(sign<0&&u.points<p)fail("النقاط أقل من المطلوب خصمه");
+    u.points+=sign*p;
+   }
+   dbSave();return{};
+  }
+  case "toggleBlock":{
+   needAdmin();const u=d.users[data.username];if(!u)fail("الحساب غير موجود");
+   u.is_blocked=!u.is_blocked;
+   if(u.is_blocked)for(const k in d.sessions)if(d.sessions[k].username===u.username)delete d.sessions[k];
+   dbSave();return{};
+  }
+  case "changePin":{
+   if(!sess)fail("انتهت الجلسة، سجّل الدخول من جديد");
+   const holder=sess.role==="admin"?d.mama:d.users[sess.username];
+   if(String(data.currentPin)!==holder.pin)fail("الرقم الحالي غير صحيح");
+   holder.pin=String(data.newPin);dbSave();return{};
+  }
+  default:fail("عملية غير معروفة");
+ }
 }
 
-// ---------- الصفحة الرئيسية ----------
-async function home() {
-  $("#view").innerHTML = `<div class="card hero"><h2>مرحباً بك في المباني العالمية</h2><p>اختر القسم المناسب للبدء.</p></div>
-  <div class="cards">
-  <div class="card tile" role="button" tabindex="0" onclick="go('employees')"><div class="n">الموظفون</div><small>إدارة الموظفين وفتح صفحة كل موظف وعملائه.</small><div class="act"><span class="btn o w">فتح القسم</span></div></div>
-  <div class="card tile" role="button" tabindex="0" onclick="go('stats')"><div class="n">الإحصائيات</div><small>نظرة عامة على العملاء وأداء الموظفين.</small><div class="act"><span class="btn o w">فتح القسم</span></div></div>
-  <div class="card tile" role="button" tabindex="0" onclick="run(async()=>exportXlsx(await getClients(),'clients'))"><div class="n">تصدير كل العملاء</div><small>تنزيل ملف Excel يحتوي على جميع العملاء.</small><div class="act"><span class="btn o w">تصدير Excel</span></div></div>
-  </div>`;
-}
-document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('[role="button"][tabindex]')) { e.preventDefault(); e.target.click() } });
+/* ---------- طبقة المزامنة: قفل ذرّي + Supabase اختياري ---------- */
+let sb=null,ver=0;
+if(SB_URL&&SB_KEY&&window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}}
+function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي فقط — لا يتزامن مع الأجهزة الأخرى"]}
+{const b=liveBase();setLive(b[0],b[1]);
+ if(!sb)console.warn("وضع محلي: SB_URL/SB_KEY فارغان أو مكتبة Supabase لم تُحمَّل؛ البيانات لن تنتقل بين الأجهزة.")}
 
-// ---------- العملاء ----------
-function clientTable(list) {
-  return list.map(c => { const sr = srcList(c.source).join("، "); return `<div class="cl"><div class="cm"><a class="cn" href="#/client/${c.id}">${esc(c.full_name)}</a><div class="kvs"><span class="kv"><b>${c.national_id ? esc(c.national_id) : "—"}</b><i>رقم الهوية</i></span><span class="kv"><b>${esc(c.phone) || "—"}</b><i>الجوال</i></span></div>${sr ? `<small>الوسيط: ${esc(sr)}</small>` : ""}${c.status === "مرفوض" && c.reject_reason ? `<span class="rs">السبب: ${esc(c.reject_reason)}</span>` : ""}</div><div class="cs"><select aria-label="حالة العميل" data-prev="${esc(c.status)}" onchange="statusChange('${c.id}',this)">${STATUS.map(x => `<option ${x === c.status ? "selected" : ""}>${x}</option>`).join("")}</select></div><div class="ca"><a class="btn" href="#/client/${c.id}">ملف العميل</a><button class="btn o" onclick="editClient('${c.id}')">تعديل</button><button class="btn d" onclick="delClient('${c.id}')">حذف</button></div></div>` }).join("");
+async function pull(){
+ DB=null; /* لا نعتمد على أي نسخة قديمة في الذاكرة */
+ let r;
+ try{r=await sb.from("bank").select("data,version").eq("id",1).single()}
+ catch(e){throw Error("تعذر الاتصال بالخادم، تحقق من الإنترنت")}
+ if(r.error)throw Error("تعذر قراءة البيانات من الخادم: "+(r.error.message||"تحقق من جدول bank وسياسات RLS"));
+ ver=r.data.version;
+ if(r.data.data&&r.data.data.users)store.set(DB_KEY,JSON.stringify(r.data.data));
+ else store.del(DB_KEY); /* الخادم فارغ: ابدأ بالقيم الافتراضية بدل أي نسخة محلية قديمة */
 }
-function statusChange(id, el) {
-  const st = el.value, prev = el.dataset.prev;
-  if (st === "مرفوض") { el.value = prev; return rejectDialog(id) }
-  run(async () => {
-    const { error } = await db.from("crm_clients").update({ status: st, reject_reason: null }).eq("id", id);
-    if (error) { el.value = prev; return toast(error.message, 1) }
-    log("تغيير حالة", `${findC(id).full_name}: ${st}`); toast("تم تحديث الحالة"); _rs = window.scrollY; route();
+async function push(){
+ let r;
+ try{r=await sb.from("bank").update({data:DB,version:ver+1}).eq("id",1).eq("version",ver).select("version")}
+ catch(e){throw Error("انقطع الاتصال أثناء الحفظ، لم تتم العملية")}
+ if(r.error)throw Error("تعذر حفظ العملية على الخادم: "+(r.error.message||""));
+ if(!r.data||!r.data.length)return false; /* تعارض: أحدهم سبقك */
+ ver=r.data[0].version;return true;
+}
+function api(action,data){
+ const go=async()=>{
+  if(!sb)return apiRaw(action,data);
+  for(let i=0;i<5;i++){
+   await pull();
+   const before=store.get(DB_KEY);
+   const res=await apiRaw(action,data);
+   if(store.get(DB_KEY)===before)return res; /* قراءة فقط */
+   if(await push())return res;
+  }
+  throw Error("الخادم مشغول، حاول مرة أخرى");
+ };
+ return(navigator.locks&&navigator.locks.request)?navigator.locks.request("family_bank_lock",go):go();
+}
+
+/* ---------- نافذة العملية ---------- */
+function showOp(title,text){
+ clearTimeout(closeTimer);
+ $("operationLoader").classList.remove("hidden");
+ $("operationSuccess").classList.add("hidden");
+ $("operationClose").classList.add("hidden");
+ $("operationTitle").textContent=title;
+ $("operationText").textContent=text;
+ $("operationOverlay").classList.remove("hidden");
+}
+function opSuccess(title,text){
+ $("operationLoader").classList.add("hidden");
+ $("operationSuccess").classList.remove("hidden");
+ $("operationTitle").textContent=title;
+ $("operationText").textContent=text;
+ $("operationClose").classList.remove("hidden");
+ clearTimeout(closeTimer);
+ closeTimer=setTimeout(closeOp,1800);
+}
+function closeOp(){
+ clearTimeout(closeTimer);
+ $("operationOverlay").classList.add("hidden");
+ busy=false;
+}
+async function run(title,text,okTitle,okText,fn){
+ if(busy)return false;
+ busy=true;selfOp=true;setLive("work",title+"...");
+ try{await fn();toast("✓ "+okText);setLive(sb?"ok":"err",sb?"تم لحظيًا ✓":"تم محليًا فقط");settleLive();return true}
+ catch(e){
+  toast(!navigator.onLine?"لا يوجد اتصال، لم تتم العملية":(e.message||"حدث خطأ"),true);
+  setLive("err","فشلت العملية");settleLive();
+  if(token)load().catch(()=>{}); /* إعادة مزامنة آمنة بعد الفشل */
+  return false;
+ }
+ finally{busy=false;selfOp=false}
+}
+
+/* ---------- التنقل ---------- */
+const userPanels=["home","transfer","convert","store","settings"];
+function setActive(container,btn){
+ document.querySelectorAll(container+" .tab").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+}
+function tab(id,btn){
+ userPanels.forEach(x=>$(x).classList.toggle("hidden",x!==id));
+ setActive("#userTabs",btn);
+}
+function atab(id,btn){
+ ["balances","accountsPanel","settingsPanel"].forEach(x=>$("admin-"+x).classList.toggle("hidden",x!==id));
+ setActive("#adminTabs",btn);
+}
+
+/* ---------- تحميل وعرض ---------- */
+async function load(){
+ const d=await api("getData");
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("logoutBtn").classList.remove("hidden");
+ if(role==="admin"){
+  $("userTabs").classList.add("hidden");
+  userPanels.forEach(x=>$(x).classList.add("hidden"));
+  $("admin").classList.remove("hidden");
+  accounts=d.accounts||[];
+  renderAccounts();
+ }else{
+  const prev=account;
+  account=d.account;
+  if(!account||account.is_blocked)throw Error("الحساب موقوف أو غير موجود");
+  /* تنبيه المستلم عند وصول تحويل من الطرف الآخر */
+  if(prev&&prev.username===account.username&&!selfOp){
+   const db=account.balance-prev.balance,dp=account.points-prev.points;
+   if(db>0.0001){toast("💰 وصلك "+money(db));$("balance").parentElement.classList.add("flash")}
+   if(dp>0){toast("⭐ وصلتك "+dp+" نقطة");$("points").parentElement.classList.add("flash")}
+   setTimeout(()=>document.querySelectorAll(".stat.flash").forEach(x=>x.classList.remove("flash")),1000);
+  }
+  $("admin").classList.add("hidden");
+  $("userTabs").classList.remove("hidden");
+  $("name").textContent=account.display_name||account.username;
+  $("balance").textContent=money(account.balance);
+  $("points").textContent=Number(account.points||0).toLocaleString("en-US")+" نقطة";
+  $("convertCurrent").textContent=Number(account.points||0).toLocaleString("en-US");
+  updatePreview();
+  if(!$("storeItems").children.length)renderStore();
+ }
+}
+function renderStore(){
+ $("storeItems").innerHTML=cats.map((c,i)=>`
+  <div class="category">
+   <div class="category-title">${esc(c)}</div>
+   <input type="text" inputmode="decimal" id="price${i}" autocomplete="off" placeholder="أدخل السعر بالريال">
+   <button class="btn full" data-act="buy" data-arg="${i}">شراء</button>
+   <div id="buyMsg${i}"></div>
+  </div>`).join("");
+}
+function renderAccounts(){
+ $("accounts").innerHTML=accounts.length?accounts.map(a=>`
+  <div class="account" data-username="${esc(a.username)}">
+   <b>${esc(a.display_name||a.username)}</b><span class="badge ${a.is_blocked?"off":""}">${a.is_blocked?"موقوف":"نشط"}</span>
+   <p>الرصيد: ${esc(money(a.balance))}</p>
+   <p>النقاط: ${Number(a.points||0).toLocaleString("en-US")} نقطة</p>
+   <button class="${a.is_blocked?"btn":"danger"}" data-act="block" data-arg="${esc(a.username)}">${a.is_blocked?"إعادة تفعيل الحساب":"إيقاف الحساب"}</button>
+  </div>`).join(""):'<div class="empty">لا توجد حسابات لعرضها حاليًا.</div>';
+}
+function updatePreview(){$("convertValue").textContent=money(selectedPoints/200)}
+
+/* ---------- الإجراءات ---------- */
+const A={
+ tab:el=>tab(el.dataset.arg,el),
+ atab:el=>atab(el.dataset.arg,el),
+ closeOp,
+
+ async login(){
+  if(busy)return;
+  const admin=$("loginType").value==="admin";
+  const pin=$("pin").value;
+  if(!pin)return msg("loginMsg","أدخل الرقم السري",true);
+  $("loginMsg").innerHTML="";
+  const btn=$("loginBtn");btn.disabled=true;
+  const ok=await run("جاري تسجيل الدخول","نتحقق من بيانات الحساب...","تم تسجيل الدخول بنجاح","أهلًا بك في بنك العائلة.",async()=>{
+   const d=await api(admin?"mamaLogin":"login",{pin,username:$("username").value});
+   if(!d.token)throw Error("لم يرجع الخادم رمز الدخول");
+   token=d.token;role=d.role||(admin?"admin":"user");account=null;
+   store.set("family_token",token);store.set("family_role",role);
+   await load();
   });
-}
-function rejectDialog(id) {
-  const c = findC(id);
-  modal(`<h3>سبب الرفض</h3><p>العميل: <b>${esc(c.full_name)}</b></p><label>اكتب سبب الرفض (مطلوب)</label><textarea id="rr" rows="4">${esc(c.reject_reason)}</textarea><br><br><div class="bar"><button class="btn d" id="sv">تأكيد الرفض</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-  $("#sv").onclick = () => {
-    const r = $("#rr").value.trim(); if (!r) return toast("اكتب سبب الرفض", 1);
-    run(async () => {
-      const { error } = await db.from("crm_clients").update({ status: "مرفوض", reject_reason: r }).eq("id", id); if (error) return toast(error.message, 1);
-      log("رفض عميل", `${c.full_name}: ${r}`); _rs = window.scrollY; route(); askDelete(id, c.full_name);
-    });
-  };
-}
-function askDelete(id, name) {
-  modal(`<h3>تم رفض العميل</h3><p>هل تريد حذف العميل «${esc(name)}» نهائياً؟</p><div class="bar"><button class="btn d" onclick="closeM();delClient('${id}',true)">نعم، احذفه</button><button class="btn o" onclick="closeM()">لا، أبقه</button></div>`);
-}
-function delClient(id, skip) {
-  if (skip) return doDel(id);
-  const c = findC(id);
-  modal(`<h3>حذف العميل</h3><p>هل تريد حذف العميل «${esc(c.full_name)}» ومستنداته نهائياً؟</p><div class="bar"><button class="btn d" onclick="closeM();doDel('${id}')">نعم، احذف</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-}
-function doDel(id) {
-  const c = findC(id);
-  run(async () => {
-    const { data: dc } = await db.from("crm_client_documents").select("file_path").eq("client_id", id);
-    if (dc?.length) {
-      try { await db.storage.from("crm-client-docs").remove(dc.map(x => x.file_path)) } catch (e) { }
-      const r = await db.from("crm_client_documents").delete().eq("client_id", id); if (r.error) return toast(r.error.message, 1);
-    }
-    const { data, error } = await db.from("crm_clients").delete().eq("id", id).select("id");
-    if (error) return toast(error.message, 1);
-    if (!data || !data.length) return toast("لم يتم الحذف: تحقق من صلاحية الحذف (RLS) في قاعدة البيانات", 1);
-    log("حذف عميل", c.full_name); toast("تم الحذف"); _rs = window.scrollY; route();
+  btn.disabled=false;
+  if(ok)$("pin").value="";
+ },
+
+ async buy(el){
+  const i=Number(el.dataset.arg);
+  const h=toHalalas($("price"+i).value);
+  if(h===null)return msg("buyMsg"+i,"أدخل سعرًا صحيحًا بين 0.01 و100000 ريال",true);
+  const price=h/100;
+  if(!await ask("شراء من قسم "+cats[i]+" بسعر "+money(price)+"؟"))return;
+  const ok=await run("جاري تنفيذ الشراء","جاري إتمام عملية الشراء...","تم الشراء بنجاح","تمت عملية الشراء بنجاح.",async()=>{
+   await api("purchase",{product:cats[i],amount:price,requestId:crypto.randomUUID()});
+   await load();
   });
-}
-const srcRow = v => `<div class="srow"><input class="src" value="${esc(v)}" placeholder="اسم الوسيط" autocomplete="off"><button type="button" class="btn d sm" onclick="this.parentNode.remove()">حذف</button></div>`;
-function addSrc() { $("#srcs").insertAdjacentHTML("beforeend", srcRow("")); $("#srcs").lastElementChild.querySelector("input").focus() }
-function editClient(id, staffId) {
-  const c = id ? findC(id) : {}, srcs = srcList(c.source);
-  const f = (k, l, t = "text") => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(c[k])}" autocomplete="off">`;
-  modal(`<h3>${id ? "تعديل عميل" : "عميل جديد"}</h3>${f("full_name", "الاسم الكامل *")}<div class="two"><div>${f("national_id", id ? "رقم الهوية (اختياري)" : "رقم الهوية *")}</div><div>${f("phone", "الجوال", "tel")}</div></div>${f("nationality", "الجنسية")}<label>الوسطاء</label><div id="srcs">${(srcs.length ? srcs : [""]).map(srcRow).join("")}</div><button type="button" class="btn o sm" onclick="addSrc()">+ إضافة وسيط</button>${f("email", "البريد الإلكتروني", "email")}<label>الحالة</label><select id="f_status" onchange="$('#rw').style.display=this.value==='مرفوض'?'block':'none'">${STATUS.map(s => `<option ${s === (c.status || "جديد") ? "selected" : ""}>${s}</option>`).join("")}</select><div id="rw" style="display:${c.status === "مرفوض" ? "block" : "none"}"><label>سبب الرفض *</label><textarea id="f_why" rows="2">${esc(c.reject_reason)}</textarea></div><label>ملاحظات</label><textarea id="f_notes" rows="3">${esc(c.notes)}</textarea><br><br><div class="bar"><button class="btn" id="sv">حفظ</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-  $("#sv").onclick = () => {
-    const v = { status: $("#f_status").value, notes: $("#f_notes").value };
-    ["full_name", "national_id", "phone", "email", "nationality"].forEach(k => v[k] = $("#f_" + k).value.trim() || null);
-    v.source = [...document.querySelectorAll("#srcs .src")].map(i => i.value.trim().replace(/\|/g, " ")).filter(Boolean).join(" | ") || null;
-    if (!v.full_name) return toast("اسم العميل مطلوب", 1);
-    if (!id && !v.national_id) return toast("رقم الهوية مطلوب", 1);
-    const why = $("#f_why").value.trim();
-    if (v.status === "مرفوض" && !why) return toast("اكتب سبب الرفض", 1);
-    v.reject_reason = v.status === "مرفوض" ? why : null;
-    run(async () => {
-      let cid = id, r;
-      if (id) r = await db.from("crm_clients").update(v).eq("id", id);
-      else { r = await db.from("crm_clients").insert({ ...v, staff_id: staffId, assigned_employee_id: ME.id }).select("id").single(); cid = r.data?.id }
-      if (r.error) return toast(r.error.message, 1);
-      log(id ? "تعديل عميل" : "إضافة عميل", v.full_name); toast("تم الحفظ"); closeM(); _rs = window.scrollY; route();
-      if (v.status === "مرفوض" && c.status !== "مرفوض") askDelete(cid, v.full_name);
-    });
-  };
-}
+  if(ok){$("price"+i).value="";$("buyMsg"+i).innerHTML=""}
+ },
 
-// ---------- صفحة العميل (هي نفسها التقرير القابل للطباعة) ----------
-async function profile(id) {
-  const [, { data: c }, { data: d0 }] = await Promise.all([getStaff(), db.from("crm_clients").select("*").eq("id", id).maybeSingle(), db.from("crm_client_documents").select("*").eq("client_id", id)]);
-  if (!c) { $("#view").innerHTML = '<div class="card">العميل غير موجود</div>'; return }
-  const ds = d0 || []; window._all = [c];
-  const row = (a, b) => b ? `<div><small>${a}</small><div>${esc(b)}</div></div>` : "";
-  $("#view").innerHTML = `<div class="top noprint"><a href="#/${c.staff_id ? "employee/" + c.staff_id : "employees"}">← رجوع</a></div>
-  <div class="card"><div class="pronly">${logoHTML(80)}<h2>تقرير العميل — المباني العالمية</h2><small>${esc(fmt(new Date()))}</small></div>
-  <div class="bar"><h2>${esc(c.full_name)} <span class="tag">${esc(c.status)}</span></h2></div>
-  <div class="bar noprint"><button class="btn" onclick="window.print()">طباعة التقرير</button><button class="btn o" onclick="exportXlsx([findC('${c.id}')],'client')">تصدير Excel</button></div>
-  <div class="grid">${row("رقم الهوية", c.national_id)}${row("الجوال", c.phone)}${row("البريد", c.email)}${row("الجنسية", c.nationality)}${row("الوسيط", srcList(c.source).join("، "))}${row("تاريخ الإضافة", fmt(c.created_at))}</div>${c.status === "مرفوض" ? `<div class="why"><b>سبب الرفض:</b> ${esc(c.reject_reason) || "—"}</div>` : ""}${c.notes ? `<p><b>ملاحظات:</b> ${esc(c.notes)}</p>` : ""}</div>
-  <h3>مستندات العميل</h3><div class="docs">${DOCS.map((t, i) => { const d = ds.find(x => x.doc_type === t); return `<div class="card" style="margin:0"><h3>${DOCL[t] || t}</h3><div id="pv${i}">${d ? "…" : '<small>لا يوجد ملف</small>'}</div>${d ? `<div class="pdfn">${esc(d.file_name)}</div><small>${fmt(d.uploaded_at)}</small>` : ""}<div class="bar noprint" style="margin:8px 0 0"><label class="btn" style="margin:0">${d ? "استبدال" : "رفع"}<input type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onchange="upDoc('${id}',${i},this.files[0])"></label>${d ? `<button class="btn o" onclick="dl('crm-client-docs','${d.file_path}','${esc(d.file_name)}')">تنزيل</button>` : ""}</div></div>` }).join("")}</div>`;
-  const found = DOCS.map((t, i) => [i, ds.find(x => x.doc_type === t)]).filter(x => x[1]);
-  if (!found.length) return;
-  const { data: urls } = await db.storage.from("crm-client-docs").createSignedUrls(found.map(x => x[1].file_path), 600);
-  (urls || []).forEach((u, j) => {
-    const [i, d] = found[j], el = $("#pv" + i); if (!el || !u.signedUrl) return;
-    el.innerHTML = /\.pdf$/i.test(d.file_name) ? `<iframe src="${u.signedUrl}" title="${esc(d.file_name)}"></iframe>` : `<img src="${u.signedUrl}" alt="${esc(d.file_name)}">`;
+ prepTransfer(el){
+  transferType=el.dataset.arg;
+  const other=account&&account.username==="azooz"?"سحاب":"عزوز";
+  $("transferBox").classList.remove("hidden");
+  $("transferTitle").textContent=transferType==="money"?"تحويل فلوس":"تحويل نقاط";
+  $("receiver").textContent="المستلم: "+other;
+  const inp=$("transferAmount");
+  inp.value="";
+  inp.inputMode=transferType==="money"?"decimal":"numeric";
+  inp.placeholder=transferType==="money"?"أدخل المبلغ بالريال":"أدخل عدد النقاط المعتمد";
+  $("transferMsg").innerHTML="";
+  inp.focus();
+ },
+
+ async sendTransfer(){
+  if(busy)return;
+  let amount;
+  const raw=$("transferAmount").value;
+  if(transferType==="money"){
+   const h=toHalalas(raw);
+   if(h===null)return msg("transferMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال",true);
+   amount=h/100;
+  }else if(transferType==="points"){
+   const r=normalizeDigits(raw);amount=Number(r);
+   if(!/^\d+$/.test(r)||!allowed.includes(amount))
+    return msg("transferMsg","اختر عدد نقاط معتمد: "+allowed.join(" أو "),true);
+  }else return msg("transferMsg","اختر نوع التحويل أولًا",true);
+  if(!await ask("تأكيد التحويل؟"))return;
+  const btn=$("sendTransferBtn");btn.disabled=true;
+  const isMoney=transferType==="money";
+  const ok=await run("جاري التحويل",isMoney?"جاري تحويل الفلوس إلى الحساب الثاني...":"جاري تحويل النقاط إلى الحساب الثاني...","تم التحويل بنجاح","اكتملت عملية التحويل بنجاح.",async()=>{
+   await api(isMoney?"sendMoney":"sendGift",isMoney?{amount,requestId:crypto.randomUUID()}:{points:amount,requestId:crypto.randomUUID()});
+   await load();
   });
-}
-async function dl(bucket, path, name) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60, { download: name }); if (data) location.href = data.signedUrl; else toast("تعذر التنزيل", 1) }
-function upDoc(cid, i, file) {
-  if (!file) return; if (file.size > 10485760) return toast("الحد الأقصى 10MB", 1);
-  run(async () => {
-    const type = DOCS[i], path = `${cid}/${Date.now()}-${i}${file.name.slice(file.name.lastIndexOf("."))}`;
-    const up = await db.storage.from("crm-client-docs").upload(path, file); if (up.error) return toast(up.error.message, 1);
-    const { data: old } = await db.from("crm_client_documents").select("id,file_path").eq("client_id", cid).eq("doc_type", type);
-    if (old?.length) { await db.storage.from("crm-client-docs").remove(old.map(o => o.file_path)); await db.from("crm_client_documents").delete().in("id", old.map(o => o.id)) }
-    const { error } = await db.from("crm_client_documents").insert({ client_id: cid, doc_type: type, file_path: path, file_name: file.name, uploaded_by: ME.id });
-    if (error) return toast(error.message, 1);
-    log("رفع مستند", `${type} - ${file.name}`); toast("تم الرفع"); _rs = window.scrollY; route();
+  btn.disabled=false;
+  if(ok){$("transferAmount").value="";$("transferMsg").innerHTML=""}
+ },
+
+ pts(el){
+  selectedPoints=Number(el.dataset.arg);
+  document.querySelectorAll(".point-btn").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  updatePreview();
+ },
+
+ async convert(){
+  if(busy)return;
+  if(!allowed.includes(selectedPoints))return msg("convertMsg","اختر عدد نقاط من القائمة المعتمدة",true);
+  if(Number(account&&account.points||0)<selectedPoints)return msg("convertMsg","رصيد نقاطك غير كافٍ",true);
+  if(!await ask("تحويل "+selectedPoints+" نقطة إلى "+money(selectedPoints/200)+"؟"))return;
+  const btn=$("convertBtn");btn.disabled=true;
+  const ok=await run("جاري تحويل النقاط","جاري تنفيذ تحويل النقاط إلى رصيدك...","تم التحويل بنجاح","تم تحويل النقاط بنجاح.",async()=>{
+   await api("convertPoints",{points:selectedPoints,requestId:crypto.randomUUID()});
+   await load();
   });
+  btn.disabled=false;
+  if(ok)$("convertMsg").innerHTML="";
+ },
+
+ async changePin(){return pinChange("oldPin","newPin","pinMsg","تم تغيير الرقم السري بنجاح.")},
+ async adminPin(){return pinChange("adminOldPin","adminNewPin","adminPinMsg","تم تغيير رقم ماما السري بنجاح.")},
+
+ async admin(el){
+  if(busy)return;
+  const [kind,operation,id]=el.dataset.arg.split("|");
+  const username=$("target").value;
+  let amount;
+  if(kind==="balance"){
+   const h=toHalalas($(id).value);
+   if(h===null)return msg("adminMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال، مثال: 10.50",true);
+   amount=h/100;
+  }else{
+   amount=Number($(id).value);
+   if(!allowed.includes(amount))return msg("adminMsg","اختر عدد نقاط من القائمة المعتمدة",true);
+  }
+  const who=username==="azooz"?"عزوز":"سحاب";
+  if(!await ask("تأكيد العملية على حساب "+who+"؟"))return;
+  const ok=await run("جاري تحديث الرصيد",kind==="points"?"جاري تعديل نقاط "+who+"...":"جاري تعديل رصيد "+who+"...","تمت العملية بنجاح","تم تحديث بيانات "+who+" بنجاح.",async()=>{
+   if(kind==="balance")await api("mamaAdjustBalance",{username,amount,operation,requestId:crypto.randomUUID()});
+   else await api("mamaAdjustPoints",{username,points:amount,operation,requestId:crypto.randomUUID()});
+   $(id).value="";
+   await load();
+  });
+  if(ok)$("adminMsg").innerHTML="";
+ },
+
+ async block(el){
+  if(busy)return;
+  if(!await ask("تأكيد تغيير حالة الحساب؟"))return;
+  await run("جاري تحديث الحساب","يرجى الانتظار...","تم تحديث الحساب","تم تغيير حالة الحساب بنجاح.",async()=>{
+   await api("toggleBlock",{username:el.dataset.arg});
+   await load();
+  });
+ },
+
+ async logout(){
+  if(busy)return;
+  if(!await ask("متأكد من تسجيل الخروج؟"))return;
+  await run("جاري تسجيل الخروج","يرجى الانتظار...","تم تسجيل الخروج","نراك قريبًا.",async()=>{
+   try{await api("logout")}catch(e){}
+   clearSession();
+  });
+ }
+};
+
+async function pinChange(oldId,newId,msgId,okText){
+ if(busy)return;
+ const currentPin=$(oldId).value,newPin=$(newId).value;
+ if(!currentPin)return msg(msgId,"أدخل الرقم الحالي",true);
+ if(!/^\d{4,12}$/.test(newPin))return msg(msgId,"الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا",true);
+ const ok=await run("جاري تغيير الرقم السري","يرجى الانتظار...","تم تغيير الرقم",okText,async()=>{await api("changePin",{currentPin,newPin})});
+ if(ok){$(oldId).value="";$(newId).value="";$(msgId).innerHTML=""}
 }
 
-// ---------- الموظفون ----------
-async function employees() {
-  const [st, { data: cl, error }] = await Promise.all([getStaff(), db.from("crm_clients").select("staff_id")]); if (error) throw error;
-  const cnt = {}; (cl || []).forEach(c => cnt[c.staff_id] = (cnt[c.staff_id] || 0) + 1);
-  $("#view").innerHTML = `<div class="bar"><h2>الموظفون</h2><span class="sp"></span><button class="btn" onclick="addEmp()">+ إضافة موظف</button></div><div class="cards">${st.map(e => `<a class="card tile" href="#/employee/${e.id}"><div class="n">${esc(e.full_name)}</div><small>عدد العملاء: ${cnt[e.id] || 0}</small><div class="act"><span class="btn o w">فتح صفحة الموظف</span></div></a>`).join("") || '<div class="card">لا يوجد موظفون. أضف أول موظف.</div>'}</div>`;
-}
-function addEmp() {
-  modal(`<h3>موظف جديد</h3><label>اسم الموظف</label><input id="e1" autocomplete="off"><br><br><div class="bar"><button class="btn" id="sv">إضافة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-  $("#e1").focus();
-  const save = () => {
-    const n = $("#e1").value.trim(); if (!n) return toast("اكتب اسم الموظف", 1);
-    run(async () => {
-      const { error } = await db.from("crm_staff").insert({ full_name: n }); if (error) return toast(error.message, 1);
-      log("إضافة موظف", n); STAFF_OK = false; toast("تمت الإضافة"); closeM(); route();
-    });
-  };
-  $("#sv").onclick = save; $("#e1").onkeydown = e => { if (e.key === "Enter") save() };
-}
-function editEmp(id) {
-  const e = STAFF.find(x => x.id === id); if (!e) return;
-  modal(`<h3>تعديل الموظف</h3><label>اسم الموظف</label><input id="e1" autocomplete="off" value="${esc(e.full_name)}"><br><br><div class="bar"><button class="btn" id="sv">حفظ</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-  $("#e1").focus(); $("#e1").select();
-  const save = () => {
-    const n = $("#e1").value.trim(); if (!n) return toast("اكتب اسم الموظف", 1);
-    if (n === e.full_name) return closeM();
-    run(async () => {
-      const { data, error } = await db.from("crm_staff").update({ full_name: n }).eq("id", id).select("id"); if (error) return toast(error.message, 1);
-      if (!data || !data.length) return toast("تعذر التعديل: تحقق من صلاحية التعديل (RLS)", 1);
-      log("تعديل موظف", `${e.full_name} ← ${n}`); STAFF_OK = false; toast("تم الحفظ"); closeM(); _rs = window.scrollY; route();
-    });
-  };
-  $("#sv").onclick = save; $("#e1").onkeydown = ev => { if (ev.key === "Enter") save() };
-}
-function updList() {
-  const q = norm(FILT.q.trim()), mine = window._cur || [];
-  const out = mine.filter(c => (!FILT.s || c.status === FILT.s) && (!q || [c.full_name, c.national_id, c.phone, srcList(c.source).join(" ")].some(v => norm(v).includes(q))));
-  $("#cl").innerHTML = out.length ? clientTable(out) : `<div class="spin">${mine.length ? "لا توجد نتائج مطابقة للبحث" : "لا يوجد عملاء. أضف أول عميل."}</div>`;
-  $("#cnt").textContent = `${out.length} من ${mine.length}`;
-  document.querySelectorAll("button.stat").forEach(b => b.classList.toggle("on", b.dataset.s === FILT.s));
-  const sel = $("#fs"); if (sel) sel.value = FILT.s;
-}
-function setS(s) { FILT.s = FILT.s === s ? "" : s; updList() }
-async function empPage(id) {
-  const [st, mine] = await Promise.all([getStaff(), getClients(id)]); const e = st.find(x => x.id === id);
-  if (!e) { $("#view").innerHTML = '<div class="card">الموظف غير موجود</div>'; return }
-  if (FILT.id !== id) FILT = { id, q: "", s: "" };
-  const n = s => mine.filter(c => c.status === s).length;
-  window._cur = mine;
-  $("#view").innerHTML = `<div class="top"><a href="#/employees">← رجوع للموظفين</a><span style="display:flex;gap:6px"><button class="btn o sm" title="تعديل الموظف" aria-label="تعديل الموظف" onclick="editEmp('${id}')">✏️</button><button class="btn d sm" onclick="delEmp('${id}')">حذف الموظف</button></span></div>
-  <div class="card"><div class="bar"><h2>${esc(e.full_name)}</h2><span class="sp"></span><button class="btn" onclick="editClient(null,'${id}')">+ إضافة عميل</button><button class="btn o" onclick="exportXlsx(window._cur,'clients-employee')">تصدير Excel</button></div>
-  <div class="grid" style="margin:0"><div class="card stat" style="margin:0"><b>${mine.length}</b><span>إجمالي العملاء</span></div>${STATUS.map(s => `<button type="button" class="card stat" data-s="${s}" style="margin:0" onclick="setS('${s}')" title="تصفية حسب الحالة"><b style="color:${CLR[s]}">${n(s)}</b><span>${s}</span></button>`).join("")}</div></div>
-  <div class="card"><div class="fbar noprint"><div class="q"><input id="fq" type="search" inputmode="search" placeholder="بحث بالاسم أو الهوية أو الجوال أو الوسيط" aria-label="بحث" autocomplete="off" value="${esc(FILT.q)}"></div><select id="fs" aria-label="تصفية الحالة"><option value="">كل الحالات</option>${STATUS.map(s => `<option ${s === FILT.s ? "selected" : ""}>${s}</option>`).join("")}</select><small id="cnt"></small></div><div id="cl"></div></div>`;
-  $("#fq").oninput = ev => { FILT.q = ev.target.value; clearTimeout(_ft); _ft = setTimeout(updList, 120) };
-  $("#fs").onchange = ev => { FILT.s = ev.target.value; updList() };
-  updList();
-}
-function delEmp(id) {
-  const e = STAFF.find(x => x.id === id), cnt = (window._cur || []).length;
-  modal(`<h3>حذف الموظف</h3><p>هل تريد حذف الموظف «${esc(e.full_name)}»؟</p><div class="bar"><button class="btn d" id="n1">متابعة</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-  $("#n1").onclick = () => {
-    modal(`<h3 style="color:var(--r)">تنبيه: لا يمكن التراجع</h3><p>سيتم حذف الموظف «${esc(e.full_name)}» مع جميع عملائه (${cnt}) ومستنداتهم نهائياً. اضغط «تأكيد» لإتمام الحذف.</p><div class="bar"><button class="btn d" id="n2">تأكيد</button><button class="btn o" onclick="closeM()">إلغاء</button></div>`);
-    $("#n2").onclick = () => { closeM(); run(async () => {
-      const { data: cls, error: e0 } = await db.from("crm_clients").select("id").eq("staff_id", id); if (e0) return toast(e0.message, 1);
-      const ids = (cls || []).map(x => x.id);
-      if (ids.length) {
-        const { data: dc } = await db.from("crm_client_documents").select("file_path").in("client_id", ids);
-        if (dc?.length) {
-          try { await db.storage.from("crm-client-docs").remove(dc.map(x => x.file_path)) } catch (x) { }
-          const r1 = await db.from("crm_client_documents").delete().in("client_id", ids); if (r1.error) return toast(r1.error.message, 1);
-        }
-        const r2 = await db.from("crm_clients").delete().in("id", ids).select("id"); if (r2.error) return toast(r2.error.message, 1);
-        if ((r2.data || []).length < ids.length) return toast("تعذر حذف كل العملاء: تحقق من صلاحية الحذف (RLS)", 1);
-      }
-      const { data, error } = await db.from("crm_staff").delete().eq("id", id).select("id"); if (error) return toast(error.message, 1);
-      if (!data || !data.length) return toast("تعذر حذف الموظف: تحقق من صلاحية الحذف (RLS)", 1);
-      log("حذف موظف", `${e.full_name} (${ids.length} عميل)`); STAFF_OK = false; toast("تم حذف الموظف وعملائه"); location.hash = "#/employees";
-    }) };
-  };
+function clearSession(){
+ token="";role="";account=null;accounts=[];
+ store.del("family_token");store.del("family_role");
+ $("app").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("logoutBtn").classList.add("hidden");
+ $("pin").value="";
+ tab("home",document.querySelector("#userTabs .tab"));
 }
 
-// ---------- الإحصائيات ----------
-async function stats() {
-  const [st, cl] = await Promise.all([getStaff(), getClients()]);
-  const n = (list, s) => list.filter(c => c.status === s).length, tot = cl.length || 1;
-  $("#view").innerHTML = `<div class="bar"><h2>الإحصائيات</h2><span class="sp"></span></div><div class="grid">${[["إجمالي العملاء", cl.length], ["عدد الموظفين", st.length], ["العملاء المكتملون", n(cl, "مكتمل")], ["عملاء بدون موظف", cl.filter(c => !c.staff_id).length]].map(([a, b]) => `<div class="card stat" style="margin:0"><b>${b}</b><span>${a}</span></div>`).join("")}</div>
-  <div class="card"><h3>العملاء حسب الحالة</h3>${STATUS.map(s => `<div class="brow"><span>${s}</span><span class="tr"><span class="fl" style="display:block;width:${Math.round(n(cl, s) * 100 / tot)}%;background:${CLR[s]}"></span></span><b>${n(cl, s)}</b></div>`).join("")}</div>
-  <div class="card"><h3>أداء الموظفين</h3><div class="tw"><table><tr><th>الموظف</th><th>العملاء</th>${STATUS.map(s => `<th>${s}</th>`).join("")}<th>نسبة الإنجاز</th></tr>${st.map(e => { const m = cl.filter(c => c.staff_id === e.id); return `<tr class="rw" tabindex="0" onclick="location.hash='#/employee/${e.id}'" onkeydown="if(event.key==='Enter')location.hash='#/employee/${e.id}'"><td><b>${esc(e.full_name)}</b></td><td>${m.length}</td>${STATUS.map(s => `<td>${n(m, s)}</td>`).join("")}<td>${m.length ? Math.round(n(m, "مكتمل") * 100 / m.length) : 0}%</td></tr>` }).join("") || '<tr><td colspan=8>لا يوجد موظفون</td></tr>'}</table></div></div>`;
+/* ---------- ربط الأحداث (تفويض واحد لكل الأزرار) ---------- */
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");
+ if(!el||el.disabled)return;
+ const fn=A[el.dataset.act];
+ if(!fn)return;
+ Promise.resolve().then(()=>fn(el)).catch(err=>{console.error(err);toast(err.message||"حدث خطأ",true)});
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&e.target.id==="pin")A.login();
+ if(e.key==="Escape"&&!$("operationClose").classList.contains("hidden"))closeOp();
+});
+$("loginType").addEventListener("change",e=>$("userBox").classList.toggle("hidden",e.target.value==="admin"));
+window.addEventListener("unhandledrejection",e=>{console.error(e.reason);toast("حدث خطأ غير متوقع",true)});
+
+/* قوائم النقاط في لوحة ماما */
+const opts='<option value="">اختر عدد النقاط</option>'+allowed.map(p=>`<option value="${p}">${p} نقطة</option>`).join("");
+$("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
+
+/* ---------- فتح الجلسة المحفوظة ---------- */
+if(token&&role){
+ load().catch(e=>{clearSession();toast(e.message||"تعذر فتح الحساب، سجّل الدخول من جديد",true)});
 }
 
-boot();
-</script></body></html>
+/* ---------- التحديث اللحظي ---------- */
+function scheduleRefresh(){
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(async()=>{
+  if(!token||!role||busy||$("app").classList.contains("hidden"))return;
+  try{await load();const b=liveBase();setLive(b[0],b[1])}
+  catch(e){
+   const m=e.message||"";
+   if(/الجلسة|موقوف|غير موجود/.test(m)){clearSession();toast(m,true)}
+   else{setLive("err","تعذر التحديث");toast(m||"تعذر تحديث البيانات",true)} /* نُبقي الأرصدة المعروضة كما هي */
+  }
+ },30);
+}
+if(bc)bc.onmessage=scheduleRefresh;
+window.addEventListener("storage",e=>{if(e.key===DB_KEY)scheduleRefresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleRefresh()});
+window.addEventListener("focus",scheduleRefresh);
+window.addEventListener("online",()=>{const b=liveBase();setLive(b[0],b[1]);scheduleRefresh()});
+window.addEventListener("offline",()=>setLive("err","غير متصل"));
+window.addEventListener("pagehide",()=>{try{bc&&bc.close()}catch(e){}});
+
+const pollId=setInterval(()=>{if(sb&&!document.hidden)scheduleRefresh()},5000);
+window.addEventListener("pagehide",()=>clearInterval(pollId));
+
+/* اشتراك Supabase Realtime (يعمل فقط عند ضبط SB_URL و SB_KEY) */
+if(sb){
+ const ch=sb.channel("bank-live")
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"bank"},p=>{
+   ver=p.new.version;store.set(DB_KEY,JSON.stringify(p.new.data));scheduleRefresh();
+  })
+  .subscribe(s=>{
+   if(s==="SUBSCRIBED")setLive("ok","متصل لحظيًا");
+   else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s))setLive("err","انقطع الاتصال");
+  });
+ window.addEventListener("pagehide",()=>{try{sb.removeChannel(ch)}catch(e){}}); /* تنظيف الاشتراك */
+}
+})();
+</script>
+</body>
+</html>
