@@ -39,7 +39,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .stat strong{font-size:26px;color:var(--g);word-break:break-word}
 .stat.main{background:linear-gradient(135deg,var(--g),var(--g2));border:0}
 .stat.main span{color:#cfeadc}.stat.main strong{color:#fff}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px;scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding-bottom:4px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink)}
 .tab.active{background:var(--g);color:#fff;border-color:var(--g)}
@@ -204,6 +204,7 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
   <div id="transferBox" class="hidden" style="margin-top:18px">
    <h3 id="transferTitle"></h3>
    <div id="receiver" class="notice"></div>
+   <div id="transferPts" class="point-buttons hidden"></div>
    <input id="transferAmount" type="text" autocomplete="off" placeholder="أدخل المبلغ أو النقاط">
    <button id="sendTransferBtn" class="btn full" data-act="sendTransfer">تأكيد التحويل</button>
    <div id="transferMsg"></div>
@@ -300,6 +301,17 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
    <input id="adminNewPin" type="password" placeholder="الرقم الجديد">
    <button class="btn" data-act="adminPin">حفظ الرقم</button>
    <div id="adminPinMsg"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+   <h3>تغيير الرقم السري لأحد أفراد العائلة</h3>
+   <p class="muted">لا تحتاج الرقم القديم. سيتم إخراج الحساب من أي جهاز مسجّل دخول.</p>
+   <label for="pinTarget">الحساب</label>
+   <select id="pinTarget">
+    <option value="azooz">عزوز</option>
+    <option value="sahab">سحاب</option>
+   </select>
+   <input id="userNewPin" type="password" autocomplete="new-password" placeholder="الرقم السري الجديد">
+   <button class="btn" data-act="setUserPin">حفظ الرقم</button>
+   <div id="userPinMsg"></div>
   </section>
  </div>
 </div>
@@ -476,6 +488,14 @@ async function apiRaw(action,data={}){
    needAdmin();const u=d.users[data.username];if(!u)fail("الحساب غير موجود");
    u.is_blocked=!u.is_blocked;
    if(u.is_blocked)for(const k in d.sessions)if(d.sessions[k].username===u.username)delete d.sessions[k];
+   dbSave();return{};
+  }
+  case "mamaSetPin":{
+   needAdmin();
+   const u=d.users[data.username];if(!u)fail("الحساب غير موجود");
+   if(!/^\d{4,12}$/.test(String(data.newPin)))fail("الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا");
+   u.pin=String(data.newPin);
+   for(const k in d.sessions)if(d.sessions[k].username===u.username)delete d.sessions[k];
    dbSave();return{};
   }
   case "changePin":{
@@ -681,7 +701,19 @@ const A={
   inp.inputMode=transferType==="money"?"decimal":"numeric";
   inp.placeholder=transferType==="money"?"أدخل المبلغ بالريال":"أدخل عدد النقاط المعتمد";
   $("transferMsg").innerHTML="";
-  inp.focus();
+  const isPts=transferType==="points";
+  const box=$("transferPts");
+  box.classList.toggle("hidden",!isPts);
+  inp.classList.toggle("hidden",isPts);
+  box.innerHTML=isPts?allowed.map(p=>`<button class="point-btn" data-act="pickTransferPts" data-arg="${p}">${p}</button>`).join(""):"";
+  if(!isPts)inp.focus();
+ },
+
+ pickTransferPts(el){
+  $("transferAmount").value=el.dataset.arg;
+  document.querySelectorAll("#transferPts .point-btn").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  $("transferMsg").innerHTML="";
  },
 
  async sendTransfer(){
@@ -731,6 +763,18 @@ const A={
 
  async changePin(){return pinChange("oldPin","newPin","pinMsg","تم تغيير الرقم السري بنجاح.")},
  async adminPin(){return pinChange("adminOldPin","adminNewPin","adminPinMsg","تم تغيير رقم ماما السري بنجاح.")},
+
+ async setUserPin(){
+  if(busy)return;
+  const username=$("pinTarget").value,newPin=$("userNewPin").value;
+  if(!/^\d{4,12}$/.test(newPin))return msg("userPinMsg","الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا",true);
+  const who=username==="azooz"?"عزوز":"سحاب";
+  if(!await ask("تغيير الرقم السري لحساب "+who+"؟"))return;
+  const ok=await run("جاري تغيير الرقم السري","يرجى الانتظار...","تم تغيير الرقم","تم تغيير الرقم السري لحساب "+who+".",async()=>{
+   await api("mamaSetPin",{username,newPin});
+  });
+  if(ok){$("userNewPin").value="";$("userPinMsg").innerHTML=""}
+ },
 
  async admin(el){
   if(busy)return;
