@@ -83,6 +83,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 
+<div id="splash" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:20000;background:linear-gradient(160deg,#eaf5ee,#f6f9f7 45%,#e6f1f6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s">
+ <svg viewBox="0 0 512 512" width="92" height="92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="512" height="512" rx="112" fill="#176b45"/>
+  <path d="M90 210L256 105l166 105v24H90z" fill="#fff"/>
+  <path d="M112 245h288v155H112z" fill="#fff"/>
+  <path d="M88 410h336v30H88z" fill="#d8f2e2"/>
+  <g fill="#176b45"><rect x="145" y="260" width="48" height="110" rx="8"/><rect x="232" y="260" width="48" height="110" rx="8"/><rect x="319" y="260" width="48" height="110" rx="8"/></g>
+ </svg>
+ <div style="font-size:24px;font-weight:800;color:#176b45">بنك العائلة</div>
+ <div class="loader" style="margin:0"></div>
+ <div class="muted">جاري تحميل بياناتك...</div>
+</div>
+
 <div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true">
  <div class="card">
   <h3>هل تريد تثبيت التطبيق؟</h3>
@@ -268,6 +281,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <input id="userNewPin" type="password" autocomplete="new-password" placeholder="الرقم السري الجديد">
    <button class="btn" data-act="setUserPin">حفظ الرقم</button>
    <div id="userPinMsg"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+   <h3>نسخة احتياطية</h3>
+   <p class="muted">نزّل ملفًا فيه كل الأرصدة والنقاط، واحتفظ فيه في مكان آمن.</p>
+   <button class="light full" data-act="backup">تنزيل نسخة احتياطية</button>
   </section>
  </div>
 </div>
@@ -480,7 +497,9 @@ function render(){
 }
 function renderAccounts(){
  const list=Object.values(DB.users);
- $("accounts").innerHTML=list.map(u=>
+ const mamaCard='<div class="account"><p><b>ماما</b><span class="badge">مسؤولة</span></p>'+
+  '<p class="muted">حساب الإدارة — تتحكم في كل الحسابات</p></div>';
+ $("accounts").innerHTML=mamaCard+list.map(u=>
   '<div class="account"><p><b>'+esc(u.display_name)+'</b>'+
   '<span class="badge '+(u.is_blocked?"off":"")+'">'+(u.is_blocked?"موقوف":"نشط")+'</span></p>'+
   '<p>الرصيد: <b>'+money(u.balance)+'</b></p><p>النقاط: <b>'+u.points+'</b></p>'+
@@ -633,41 +652,75 @@ const actions={
   else{amount=toHalalas($(el).value);if(!amount){msg("adminMsg","اكتب مبلغًا صحيحًا",true);return}}
   const label=field==="points"?amount+" نقطة":money(amount);
   const name=DB.users[target].display_name;
+  if(busy)return;
   if(!await ask((op==="add"?"زيادة ":"خصم ")+label+(op==="add"?" إلى ":" من ")+name+"؟"))return;
-  const r=await mutate(()=>{
-   const u=DB.users[target];
-   if(op==="subtract"&&u[field]<amount)return {error:"المبلغ أكبر من المتوفر"};
-   u[field]+=op==="add"?amount:-amount;
-  });
-  if(r.error){msg("adminMsg",r.error,true);return}
-  if(field==="balance")$(el).value="";
-  msg("adminMsg","تمت العملية على حساب "+name);
+  busy=true;opStart("جاري تنفيذ العملية","يرجى الانتظار...");
+  try{
+   const r=await mutate(()=>{
+    const u=DB.users[target];
+    if(op==="subtract"&&u[field]<amount)return {error:"المبلغ أكبر من المتوفر"};
+    u[field]+=op==="add"?amount:-amount;
+   });
+   if(r.error){opFail(r.error);msg("adminMsg",r.error,true);return}
+   if(field==="balance")$(el).value="";
+   clearMsg("adminMsg");
+   opDone("تمت العملية",(op==="add"?"تمت الزيادة على حساب ":"تم الخصم من حساب ")+name+": "+label);
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
  },
  async block(name){
   const u=DB.users[name];if(!u)return;
-  if(!await ask((u.is_blocked?"تفعيل":"إيقاف")+" حساب "+u.display_name+"؟"))return;
-  await mutate(()=>{
-   const x=DB.users[name];x.is_blocked=!x.is_blocked;
-   if(x.is_blocked)Object.keys(DB.sessions).forEach(t=>{if(DB.sessions[t].username===name)delete DB.sessions[t]});
-  });
+  if(busy)return;
+  const was=u.is_blocked;
+  if(!await ask((was?"تفعيل":"إيقاف")+" حساب "+u.display_name+"؟"))return;
+  busy=true;opStart(was?"جاري تفعيل الحساب":"جاري إيقاف الحساب");
+  try{
+   await mutate(()=>{
+    const x=DB.users[name];x.is_blocked=!x.is_blocked;
+    if(x.is_blocked)Object.keys(DB.sessions).forEach(t=>{if(DB.sessions[t].username===name)delete DB.sessions[t]});
+   });
+   opDone(was?"تم التفعيل":"تم الإيقاف","حساب "+u.display_name+(was?" نشط الآن":" موقوف الآن"));
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
  },
  async adminPin(){
   const o=normalizeDigits($("adminOldPin").value),n=normalizeDigits($("adminNewPin").value);
   if(o!==String(DB.mama.pin)){msg("adminPinMsg","الرقم الحالي غير صحيح",true);return}
   if(!/^\d{4,8}$/.test(n)){msg("adminPinMsg","الرقم الجديد من 4 إلى 8 أرقام",true);return}
-  await mutate(()=>{DB.mama.pin=n});
-  $("adminOldPin").value=$("adminNewPin").value="";
-  msg("adminPinMsg","تم حفظ الرقم السري");
+  if(busy)return;
+  busy=true;opStart("جاري حفظ الرقم السري");
+  try{
+   await mutate(()=>{DB.mama.pin=n});
+   $("adminOldPin").value=$("adminNewPin").value="";
+   clearMsg("adminPinMsg");
+   opDone("تم الحفظ","تم تغيير رقم ماما السري");
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
  },
  async setUserPin(){
   const name=$("pinTarget").value,n=normalizeDigits($("userNewPin").value);
   if(!/^\d{4,8}$/.test(n)){msg("userPinMsg","الرقم الجديد من 4 إلى 8 أرقام",true);return}
-  await mutate(()=>{
-   DB.users[name].pin=n;
-   Object.keys(DB.sessions).forEach(t=>{if(DB.sessions[t].username===name)delete DB.sessions[t]});
-  });
-  $("userNewPin").value="";
-  msg("userPinMsg","تم تغيير الرقم السري وإخراج الحساب من الأجهزة");
+  if(busy)return;
+  busy=true;opStart("جاري حفظ الرقم السري");
+  try{
+   await mutate(()=>{
+    DB.users[name].pin=n;
+    Object.keys(DB.sessions).forEach(t=>{if(DB.sessions[t].username===name)delete DB.sessions[t]});
+   });
+   $("userNewPin").value="";
+   clearMsg("userPinMsg");
+   opDone("تم الحفظ","تم تغيير الرقم السري وإخراج الحساب من الأجهزة");
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
+ },
+ backup(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="family-bank-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("تم تنزيل النسخة الاحتياطية");
  },
  closeOp(){opClose()}
 };
@@ -692,7 +745,21 @@ addEventListener("online",refreshFromRemote);
 addEventListener("offline",()=>setLive("err","غير متصل بالإنترنت"));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFromRemote()});
 
+function hideSplash(){
+ const s=$("splash");if(!s)return;
+ s.style.opacity="0";s.style.pointerEvents="none";
+ setTimeout(()=>s.remove(),400);
+}
 async function start(){
+ const started=Date.now();
+ setTimeout(hideSplash,8000); /* حد أقصى حتى لو تعطل الاتصال */
+ try{await boot()}
+ finally{
+  const wait=Math.max(0,700-(Date.now()-started));
+  setTimeout(hideSplash,wait);
+ }
+}
+async function boot(){
  dbInit();buildStatic();
  if(!sb)setLive("err","مكتبة Supabase لم تُحمَّل — تأكد من الإنترنت");
  else{
