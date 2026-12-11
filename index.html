@@ -186,8 +186,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <div id="transfer" class="panel hidden">
   <h2>تحويل</h2>
   <p class="muted">اختر نوع التحويل، والمستلم يتحدد تلقائيًا.</p>
-  <div class="grid">
-   <button class="btn" data-act="prepTransfer" data-arg="money">تحويل فلوس</button>
+  <div class="grid" id="transferTypeBtns">
+   <button class="light" data-act="prepTransfer" data-arg="money">تحويل فلوس</button>
    <button class="light" data-act="prepTransfer" data-arg="points">تحويل نقاط</button>
   </div>
   <div id="transferBox" class="hidden" style="margin-top:18px">
@@ -456,6 +456,7 @@ function showLogin(){
  $("login").classList.remove("hidden");$("app").classList.add("hidden");
  $("logoutBtn").classList.add("hidden");$("pin").value="";
  transferType="";$("transferBox").classList.add("hidden");clearMsg("transferMsg");
+ document.querySelectorAll("#transferTypeBtns button").forEach(b=>{b.classList.remove("btn");b.classList.add("light")});
 }
 function enter(){
  const s=session();
@@ -572,6 +573,10 @@ const actions={
  },
  prepTransfer(type){
   transferType=type;clearMsg("transferMsg");
+  document.querySelectorAll("#transferTypeBtns button").forEach(b=>{
+   const on=b.dataset.arg===type;
+   b.classList.toggle("btn",on);b.classList.toggle("light",!on);
+  });
   const u=curUser();if(!u)return;
   $("transferBox").classList.remove("hidden");
   $("transferTitle").textContent=type==="money"?"تحويل فلوس":"تحويل نقاط";
