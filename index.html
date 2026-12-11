@@ -1,12 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بنك العائلة</title>
-
-<!-- إعدادات التطبيق -->
 <meta name="theme-color" content="#176b45">
 <meta name="application-name" content="بنك العائلة">
 <meta name="apple-mobile-web-app-title" content="بنك العائلة">
@@ -14,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-180.png">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
@@ -22,23 +19,23 @@
 :root{--g:#176b45;--g2:#0f4f33;--bg:#f3f6f4;--card:#fff;--line:#e2eae5;--ink:#1d2822;--mut:#6f7c74;--soft:#e9f4ed;--red:#c83f45;--redbg:#fff0f0;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:14px 5%;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+body{margin:0;background:linear-gradient(160deg,#eaf5ee,#f6f9f7 45%,#e6f1f6);background-attachment:fixed;color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6;padding-bottom:env(safe-area-inset-bottom);min-height:100vh}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);padding:14px 5%;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 20px #176b4510}
 .logo{font-size:22px;font-weight:bold;color:var(--g);display:flex;align-items:center;gap:8px}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
-.wrap{max-width:860px;margin:20px auto;padding:0 14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 2px #0000000a}
-h2{font-size:20px;margin:0 0 16px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#22a066,#0f4f33);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
+.wrap{max-width:860px;margin:20px auto;padding:0 14px;position:relative;z-index:1}
+.panel{background:rgba(255,255,255,.9);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 8px 28px #176b450d}
+h2{font-size:20px;margin:0 0 16px;display:flex;align-items:center;gap:8px}
+h2:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+#login h2:after{display:none}
 h3{font-size:16px;margin:0 0 10px}
 label{font-size:14px;color:var(--mut)}
 .muted{font-size:13px;color:var(--mut)}
 input,select,button{font:inherit}
-input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;margin:7px 0 12px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;margin:7px 0 12px;background:#fff;color:var(--ink)}
 input:focus,select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px #176b4522}
 button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;transition:transform .12s,background .15s,box-shadow .15s,opacity .15s}
 button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #0000001a}
-button:active:not(:disabled){transform:translateY(0) scale(.98)}
-button:focus-visible{outline:3px solid #176b4555;outline-offset:2px}
 button:disabled{opacity:.55;cursor:not-allowed}
 .btn{background:var(--g);color:#fff;font-weight:bold}
 .btn:hover:not(:disabled){background:var(--g2)}
@@ -47,18 +44,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .full{width:100%}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff;min-width:0}
 .stat span{display:block;color:var(--mut);font-size:14px;margin-bottom:8px}
 .stat strong{font-size:26px;color:var(--g);word-break:break-word}
-.stat.main{background:linear-gradient(135deg,var(--g),var(--g2));border:0}
+.stat.main{background:linear-gradient(135deg,#1f8a5a,#0f4f33);border:0}
 .stat.main span{color:#cfeadc}.stat.main strong{color:#fff}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding-bottom:4px}
-.tabs::-webkit-scrollbar{display:none}
-.tab{white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.tab{white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:10px 18px}
 .tab.active{background:var(--g);color:#fff;border-color:var(--g)}
 .hidden{display:none!important}
-.category{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;transition:box-shadow .2s,border-color .2s}
-.category:hover{border-color:#bcd6c6;box-shadow:0 4px 14px #176b4512}
+.category{border:1px solid var(--line);border-top:3px solid #bcd6c6;border-radius:14px;padding:14px;background:#fff}
 .category-title{font-size:17px;font-weight:bold;margin-bottom:6px}
 .store-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -66,11 +61,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .admin-box h3{min-height:30px}
 .admin-box input,.admin-box select{margin:8px 0}
 .admin-box button{width:100%;margin-top:auto}
-.account{padding:16px;border:1px solid var(--line);border-radius:13px;margin:10px 0}
+.account{padding:16px;border:1px solid var(--line);border-radius:13px;margin:10px 0;background:linear-gradient(135deg,#fff,#f4faf6)}
 .account p{margin:4px 0}
 .badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--g);margin-inline-start:8px}
 .badge.off{background:var(--redbg);color:var(--red)}
-.message{padding:12px;border-radius:10px;margin-top:10px;background:#eaf7ee;color:var(--g);animation:pop .2s}
+.message{padding:12px;border-radius:10px;margin-top:10px;background:#eaf7ee;color:var(--g)}
 .error{background:var(--redbg);color:#b52e35}
 .notice{background:#f0f7f2;color:var(--g);padding:13px;border-radius:11px;margin:12px 0}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
@@ -80,29 +75,28 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .convert-preview{padding:17px;border:1px solid var(--line);border-radius:13px;margin:15px 0}
 .convert-preview span{display:block;color:var(--mut);margin-bottom:6px}
 .convert-preview strong{font-size:25px;color:var(--g)}
-.ov{position:fixed;inset:0;background:rgba(20,35,27,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
-.card{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 15px 50px #0003;animation:pop .2s}
+.ov{position:fixed;inset:0;background:rgba(20,35,27,.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
+.card{background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 15px 50px #0003;animation:pop .2s}
 .card h3{font-size:19px;margin:0 0 8px}
 .card p{color:var(--mut);font-size:14px;margin:0 0 16px}
 .row{display:flex;gap:10px}.row button{flex:1}
 .loader{width:43px;height:43px;border:4px solid #e3eee7;border-top-color:var(--g);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
 .ok{width:48px;height:48px;border-radius:50%;background:#e5f5e9;color:var(--g);font-size:28px;font-weight:bold;display:grid;place-items:center;margin:0 auto 14px}
-#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#202923;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;max-width:90%;font-size:14px;animation:pop .2s}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#202923;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;max-width:90%;font-size:14px}
 #toast.err{background:#b52e35}
 .money-input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes fade{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
-@media(max-width:640px){
- .stats,.grid,.store-grid{grid-template-columns:1fr}
- .stat strong{font-size:24px}
- .admin-box{min-height:180px;padding:11px}
- .admin-grid{gap:9px}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* ===== خلفية وزخارف ===== */
-body{background:linear-gradient(160deg,#eaf5ee 0%,#f6f9f7 45%,#e6f1f6 100%);background-attachment:fixed;position:relative;min-height:100vh}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#2bb673;animation:pulse 1.6s infinite}
+.live[data-s=work] i{background:#e0a43a}
+.live[data-s=err] i{background:var(--red);animation:none}
+.stat.flash{animation:flash .9s}
+.install-card{max-width:370px}
+.install-icon{width:88px;height:88px;object-fit:contain;border-radius:22px;margin:0 auto 14px}
+.install-actions{display:flex;gap:10px}
+.install-actions button{flex:1}
+.install-help{font-size:13px;color:var(--mut);background:var(--soft);border-radius:11px;padding:12px;margin-top:12px;text-align:right}
+.notification-icon{width:66px;height:66px;border-radius:20px;background:var(--soft);color:var(--g);display:grid;place-items:center;font-size:34px;margin:0 auto 14px}
+.notification-note{font-size:12px!important;background:#f3f6f4;padding:10px;border-radius:10px;margin-top:12px!important}
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .bg span{position:absolute;display:block}
 .bg .c1{width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7fd1a3,#176b4533);top:-120px;right:-100px;opacity:.55;animation:float 14s ease-in-out infinite}
@@ -110,60 +104,49 @@ body{background:linear-gradient(160deg,#eaf5ee 0%,#f6f9f7 45%,#e6f1f6 100%);back
 .bg .c3{width:150px;height:150px;border-radius:38% 62% 55% 45%;background:linear-gradient(135deg,#9fd8f0,#5aa9d633);top:42%;left:-50px;opacity:.5;animation:float 20s ease-in-out infinite}
 .bg .c4{width:90px;height:90px;border-radius:24px;border:3px solid #176b4526;top:18%;left:12%;transform:rotate(18deg);animation:spinSlow 40s linear infinite}
 .bg .c5{width:60px;height:60px;border-radius:50%;border:3px dashed #e0a43a55;bottom:22%;right:9%;animation:spinSlow 50s linear infinite reverse}
-.bg .dots{inset:0;background-image:radial-gradient(#176b4518 1.4px,transparent 1.5px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
-header,.wrap{position:relative;z-index:1}
-header{position:sticky;z-index:50;box-shadow:0 4px 20px #176b4510}
-.logo i{background:linear-gradient(135deg,#22a066,#0f4f33);box-shadow:0 4px 10px #176b4540}
-.panel{background:rgba(255,255,255,.88);backdrop-filter:blur(6px);box-shadow:0 8px 28px #176b450d,0 1px 2px #0000000a}
-#login{border-top:5px solid var(--g);text-align:start}
-#login h2::before{content:"🏦";display:block;font-size:42px;margin-bottom:6px}
-.stat{transition:transform .2s,box-shadow .2s}
-.stat:hover{transform:translateY(-3px);box-shadow:0 8px 20px #176b4518}
-.stat.main{background:linear-gradient(135deg,#1f8a5a,#0f4f33);position:relative;overflow:hidden}
-.stat.main::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff1a;left:-30px;bottom:-50px}
-.stat:not(.main)::before{content:"";display:block;width:34px;height:4px;border-radius:4px;background:var(--g);margin-bottom:10px;opacity:.5}
-.category-title{display:flex;align-items:center;gap:6px}
-.category{border-top:3px solid #bcd6c6}
-.tab{border-radius:99px;padding:10px 18px}
-h2{display:flex;align-items:center;gap:8px}
-h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
-#login h2::after{display:none}
-.account{background:linear-gradient(135deg,#fff,#f4faf6)}
+.bg .dots{inset:0;background-image:radial-gradient(#176b4518 1.4px,transparent 1.5px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
 @keyframes float{50%{transform:translate(18px,26px) scale(1.06)}}
 @keyframes spinSlow{to{transform:rotate(360deg)}}
-
-/* ===== مؤشر المزامنة اللحظية ===== */
-.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
-.live i{width:8px;height:8px;border-radius:50%;background:#2bb673;animation:pulse 1.6s infinite}
-.live[data-s=work] i{background:#e0a43a}
-.live[data-s=err] i{background:var(--red);animation:none}
-.stat.flash{animation:flash .9s}
 @keyframes pulse{50%{opacity:.35}}
 @keyframes flash{from{box-shadow:0 0 0 4px #2bb67355}}
-
-/* نافذة تثبيت التطبيق فقط */
-.install-card{max-width:370px}
-.install-icon{width:88px;height:88px;object-fit:contain;border-radius:22px;margin:0 auto 14px;box-shadow:0 5px 16px #176b4520}
-.install-actions{display:flex;gap:10px}
-.install-actions button{flex:1}
-.install-help{font-size:13px;color:var(--mut);background:var(--soft);border-radius:11px;padding:12px;margin-top:12px;text-align:right}
+@media(max-width:640px){.stats,.grid,.store-grid{grid-template-columns:1fr}.stat strong{font-size:24px}.admin-box{min-height:180px;padding:11px}.admin-grid{gap:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 
 <body>
-<div class="bg" aria-hidden="true"><span class="dots"></span><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span><span class="c5"></span></div>
+<div class="bg" aria-hidden="true">
+<span class="dots"></span><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span><span class="c5"></span>
+</div>
 
-<!-- نافذة التثبيت -->
-<div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+<!-- نافذة تثبيت التطبيق -->
+<div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true">
  <div class="card install-card">
   <img class="install-icon" src="./icon.svg" alt="شعار بنك العائلة">
-  <h3 id="installTitle">هل تريد تثبيت التطبيق؟</h3>
+  <h3>هل تريد تثبيت التطبيق؟</h3>
   <p>ثبّت بنك العائلة على جوالك للوصول إليه بسهولة من الشاشة الرئيسية.</p>
   <div class="install-actions">
    <button id="installNow" class="btn">تثبيت</button>
    <button id="installLater" class="light">لاحقًا</button>
   </div>
   <div id="installHelp" class="install-help hidden"></div>
+ </div>
+</div>
+
+<!-- نافذة الإشعارات التجريبية -->
+<div id="notificationOverlay" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
+ <div class="card">
+  <div class="notification-icon">🔔</div>
+  <h3 id="notificationTitle">هل تريد استقبال إشعارات؟</h3>
+  <p>هل ترغب أن يعرض لك بنك العائلة تنبيهات عند وجود تحديثات أو عمليات جديدة؟</p>
+  <div class="row">
+   <button id="notificationYes" class="btn">نعم، أرغب</button>
+   <button id="notificationLater" class="light">لاحقًا</button>
+  </div>
+  <p class="notification-note">هذه الميزة تجريبية حاليًا، ولن يتم إرسال إشعارات فعلية أو طلب صلاحية من جهازك.</p>
  </div>
 </div>
 
@@ -181,7 +164,10 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
  <div class="card">
   <h3>تأكيد</h3>
   <p id="cfText"></p>
-  <div class="row"><button id="cfYes" class="btn">تأكيد</button><button id="cfNo" class="light">إلغاء</button></div>
+  <div class="row">
+   <button id="cfYes" class="btn">تأكيد</button>
+   <button id="cfNo" class="light">إلغاء</button>
+  </div>
  </div>
 </div>
 
@@ -282,6 +268,10 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
   <input id="newPin" type="password" autocomplete="new-password" placeholder="الرقم الجديد">
   <button class="btn" data-act="changePin">حفظ</button>
   <div id="pinMsg"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3>الإشعارات</h3>
+  <p class="muted">إعداد تجريبي لتفضيلات الإشعارات.</p>
+  <button class="light full" data-act="notificationSettings">تغيير تفضيل الإشعارات</button>
  </div>
 
  <div id="admin" class="hidden">
@@ -354,117 +344,103 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
 <div id="toast" class="hidden"></div>
 
 <script>
-/* إدارة التثبيت */
+/* تثبيت التطبيق */
 (()=>{
 "use strict";
-
-const INSTALL_KEY="family_bank_install_prompt_seen";
+const KEY="family_bank_install_prompt_seen";
 const overlay=document.getElementById("installOverlay");
 const installBtn=document.getElementById("installNow");
 const laterBtn=document.getElementById("installLater");
 const help=document.getElementById("installHelp");
-
 let deferredPrompt=null;
 
 function isInstalled(){
- return window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
+ return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
 }
-
-function isIOS(){
- return /iphone|ipad|ipod/i.test(navigator.userAgent) &&
-        !window.MSStream;
-}
-
-function closeInstall(){
- overlay.classList.add("hidden");
-}
-
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream}
+function closeInstall(){overlay.classList.add("hidden")}
 function showInstall(){
- if(isInstalled())return;
- if(localStorage.getItem(INSTALL_KEY))return;
- setTimeout(()=>{
-  if(!isInstalled() && !localStorage.getItem(INSTALL_KEY)){
-   overlay.classList.remove("hidden");
-  }
- },900);
+ if(isInstalled()||localStorage.getItem(KEY))return;
+ setTimeout(()=>{if(!isInstalled()&&!localStorage.getItem(KEY))overlay.classList.remove("hidden")},900);
 }
-
-window.addEventListener("beforeinstallprompt",event=>{
- event.preventDefault();
- deferredPrompt=event;
-});
-
-window.addEventListener("appinstalled",()=>{
- deferredPrompt=null;
- localStorage.setItem(INSTALL_KEY,"installed");
- closeInstall();
-});
-
-laterBtn.addEventListener("click",()=>{
- localStorage.setItem(INSTALL_KEY,"later");
- closeInstall();
-});
-
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
+window.addEventListener("appinstalled",()=>{deferredPrompt=null;localStorage.setItem(KEY,"installed");closeInstall()});
+laterBtn.addEventListener("click",()=>{localStorage.setItem(KEY,"later");closeInstall()});
 installBtn.addEventListener("click",async()=>{
- if(isInstalled()){
-  closeInstall();
-  return;
- }
-
+ if(isInstalled()){closeInstall();return}
  if(deferredPrompt){
   try{
    deferredPrompt.prompt();
    const result=await deferredPrompt.userChoice;
    deferredPrompt=null;
-
-   if(result.outcome==="accepted"){
-    localStorage.setItem(INSTALL_KEY,"installed");
-    closeInstall();
-   }else{
-    localStorage.setItem(INSTALL_KEY,"later");
-    closeInstall();
-   }
-  }catch(error){
-   help.textContent="تعذر فتح نافذة التثبيت. جرّب قائمة المتصفح.";
-   help.classList.remove("hidden");
-  }
+   localStorage.setItem(KEY,result.outcome==="accepted"?"installed":"later");
+   closeInstall();
+  }catch(e){help.textContent="تعذر فتح نافذة التثبيت. جرّب قائمة المتصفح.";help.classList.remove("hidden")}
   return;
  }
-
  if(isIOS()){
-  help.innerHTML="لتثبيت التطبيق على iPhone: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».";
+  help.textContent="لتثبيت التطبيق على iPhone: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».";
  }else{
-  help.textContent="التثبيت غير متاح حاليًا من هذا المتصفح. افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». تأكد من فتح الموقع عبر HTTPS.";
+  help.textContent="التثبيت غير متاح حاليًا من هذا المتصفح. افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
  }
  help.classList.remove("hidden");
 });
-
-if("serviceWorker" in navigator && location.protocol==="https:"){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js")
-   .catch(error=>console.error("Service Worker:",error));
- });
+if("serviceWorker"in navigator&&location.protocol==="https:"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));
 }
-
-if(!isInstalled()){
- showInstall();
-}
+if(!isInstalled())showInstall();
 })();
 </script>
 
 <script>
-/* كل الكود داخل دالة مغلقة لتجنب تعارض الأسماء مع عناصر الصفحة (id) */
+/* نافذة الإشعارات التجريبية فقط */
 (()=>{
 "use strict";
+const KEY="family_bank_notification_choice";
+const overlay=document.getElementById("notificationOverlay");
+const yes=document.getElementById("notificationYes");
+const later=document.getElementById("notificationLater");
+
+function showNotificationPrompt(){
+ if(localStorage.getItem(KEY))return;
+ setTimeout(()=>{
+  if(!localStorage.getItem(KEY))overlay.classList.remove("hidden");
+ },1800);
+}
+function choose(value){
+ localStorage.setItem(KEY,value);
+ overlay.classList.add("hidden");
+ if(value==="yes")showToast("تم حفظ تفضيلك التجريبي للإشعارات");
+ else showToast("تقدر تغيّر اختيارك لاحقًا من الإعدادات");
+}
+function showToast(text){
+ const t=document.getElementById("toast");
+ if(!t)return;
+ t.textContent=text;t.className="";
+ setTimeout(()=>t.classList.add("hidden"),2600);
+}
+yes.addEventListener("click",()=>choose("yes"));
+later.addEventListener("click",()=>choose("later"));
+window.familyBankShowNotificationPrompt=()=>{
+ localStorage.removeItem(KEY);
+ overlay.classList.remove("hidden");
+};
+showNotificationPrompt();
+})();
+</script>
+
+<script>
+(()=>{
+"use strict";
+
 const cats=["🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","🍫 حلويات وسناكات","🧸 ألعاب","🎮 ترفيه","🎁 هدايا","📚 كتب وقرطاسية","🎒 أدوات مدرسية","👕 ملابس وإكسسوارات","⚽ رياضة","🧴 عناية ونظافة","🏠 أغراض منزلية","🎨 هوايات وفنون","📱 إلكترونيات","🌟 أشياء متنوعة"];
 const allowed=[25,50,75,100,150,200,250,500,1000];
 const $=id=>document.getElementById(id);
 
-/* ===== إعداد المزامنة بين الأجهزة (Supabase) — اتركه فارغًا للعمل محليًا ===== */
-const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co",SB_KEY="sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
+/* إعداد Supabase */
+const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co";
+const SB_KEY="sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
 
-/* تخزين آمن */
 const store={
  get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -485,23 +461,22 @@ function toHalalas(raw){
  if(!/^\d+(\.\d{1,2})?$/.test(raw))return null;
  const p=raw.split(".");
  const t=Number(p[0])*100+Number(((p[1]||"")+"00").slice(0,2));
- return(Number.isSafeInteger(t)&&t>0&&t<=10000000)?t:null;
+ return Number.isSafeInteger(t)&&t>0&&t<=10000000?t:null;
 }
 function msg(id,text,error){
- $(id).innerHTML='<div class="message '+(error?"error":"")+'">'+esc(text)+"</div>";
+ $(id).innerHTML='<div class="message '+(error?"error":"")+'">'+esc(text)+'</div>';
 }
 function toast(text,err){
- const t=$("toast");
- t.textContent=text;t.className=err?"err":"";
+ const t=$("toast");t.textContent=text;t.className=err?"err":"";
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
 }
 function setLive(s,t){const e=$("live");e.dataset.s=s;e.querySelector("b").textContent=t}
+function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي فقط — لا يتزامن مع الأجهزة الأخرى"]}
 function settleLive(){
  clearTimeout(liveTimer);
  liveTimer=setTimeout(()=>{const b=liveBase();navigator.onLine?setLive(b[0],b[1]):setLive("err","غير متصل")},1500);
 }
-
 function ask(text){
  return new Promise(res=>{
   $("cfText").textContent=text;
@@ -512,9 +487,9 @@ function ask(text){
  });
 }
 
-/* قاعدة البيانات */
+/* قاعدة البيانات المحلية */
 const DB_KEY="family_bank_db";
-const bc=("BroadcastChannel" in window)?new BroadcastChannel("family_bank_sync"):null;
+const bc=("BroadcastChannel"in window)?new BroadcastChannel("family_bank_sync"):null;
 let DB=null;
 function dbInit(){
  try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
@@ -522,7 +497,7 @@ function dbInit(){
   DB={users:{
    azooz:{username:"azooz",display_name:"عزوز",balance:0,points:0,is_blocked:false,pin:"1111"},
    sahab:{username:"sahab",display_name:"سحاب",balance:0,points:0,is_blocked:false,pin:"1111"}
-  },mama:{pin:"1111"},sessions:{},done:[]};
+  },mama:{pin:"1111"},sessions:{},done:[],v:2};
   dbSave();
  }
  if(DB.v!==2){
@@ -531,7 +506,10 @@ function dbInit(){
  }
  return DB;
 }
-function dbSave(){store.set(DB_KEY,JSON.stringify(DB));try{bc&&bc.postMessage(Date.now())}catch(e){}}
+function dbSave(){
+ store.set(DB_KEY,JSON.stringify(DB));
+ try{bc&&bc.postMessage(Date.now())}catch(e){}
+}
 const r3=n=>Math.round(n*1000)/1000;
 const pub=u=>({username:u.username,display_name:u.display_name,balance:u.balance,points:u.points,is_blocked:u.is_blocked});
 
@@ -552,9 +530,9 @@ async function apiRaw(action,data={}){
    d.done.push(data.requestId);if(d.done.length>200)d.done.shift();
   }
  };
- const newToken=(role,username)=>{
-  const t=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
-  d.sessions[t]={role,username};dbSave();return t;
+ const newToken=(r,u)=>{
+  const t=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+  d.sessions[t]={role:r,username:u};dbSave();return t;
  };
  const pos=n=>{n=Number(n);if(!isFinite(n)||n<=0)fail("قيمة غير صحيحة");return r3(n)};
 
@@ -635,18 +613,19 @@ async function apiRaw(action,data={}){
    if(!sess)fail("انتهت الجلسة، سجّل الدخول من جديد");
    const holder=sess.role==="admin"?d.mama:d.users[sess.username];
    if(String(data.currentPin)!==holder.pin)fail("الرقم الحالي غير صحيح");
+   if(!/^\d{4,12}$/.test(String(data.newPin)))fail("الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا");
    holder.pin=String(data.newPin);dbSave();return{};
   }
   default:fail("عملية غير معروفة");
  }
 }
 
-/* المزامنة */
+/* الاتصال بقاعدة Supabase */
 let sb=null,ver=0;
-if(SB_URL&&SB_KEY&&window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}}
-function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي فقط — لا يتزامن مع الأجهزة الأخرى"]}
-{const b=liveBase();setLive(b[0],b[1]);
- if(!sb)console.warn("وضع محلي: SB_URL/SB_KEY فارغان أو مكتبة Supabase لم تُحمَّل؛ البيانات لن تنتقل بين الأجهزة.")}
+if(SB_URL&&SB_KEY&&window.supabase){
+ try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+}
+{const b=liveBase();setLive(b[0],b[1])}
 
 async function pull(){
  DB=null;
@@ -678,10 +657,10 @@ function api(action,data){
   }
   throw Error("الخادم مشغول، حاول مرة أخرى");
  };
- return(navigator.locks&&navigator.locks.request)?navigator.locks.request("family_bank_lock",go):go();
+ return navigator.locks&&navigator.locks.request?navigator.locks.request("family_bank_lock",go):go();
 }
 
-/* نافذة العملية */
+/* نافذة العمليات */
 function showOp(title,text){
  clearTimeout(closeTimer);
  $("operationLoader").classList.remove("hidden");
@@ -697,8 +676,7 @@ function opSuccess(title,text){
  $("operationTitle").textContent=title;
  $("operationText").textContent=text;
  $("operationClose").classList.remove("hidden");
- clearTimeout(closeTimer);
- closeTimer=setTimeout(closeOp,1800);
+ clearTimeout(closeTimer);closeTimer=setTimeout(closeOp,1800);
 }
 function closeOp(){
  clearTimeout(closeTimer);
@@ -708,15 +686,16 @@ function closeOp(){
 async function run(title,text,okTitle,okText,fn){
  if(busy)return false;
  busy=true;selfOp=true;setLive("work",title+"...");
- try{showOp(title,text);await fn();opSuccess(okTitle,okText);toast("✓ "+okText);setLive(sb?"ok":"err",sb?"تم لحظيًا ✓":"تم محليًا فقط");settleLive();return true}
- catch(e){
+ try{
+  showOp(title,text);await fn();opSuccess(okTitle,okText);toast("✓ "+okText);
+  setLive(sb?"ok":"err",sb?"تم لحظيًا ✓":"تم محليًا فقط");settleLive();return true;
+ }catch(e){
   $("operationOverlay").classList.add("hidden");
   toast(!navigator.onLine?"لا يوجد اتصال، لم تتم العملية":(e.message||"حدث خطأ"),true);
   setLive("err","فشلت العملية");settleLive();
   if(token)load().catch(()=>{});
   return false;
- }
- finally{busy=false;selfOp=false}
+ }finally{busy=false;selfOp=false}
 }
 
 /* التنقل */
@@ -734,7 +713,7 @@ function atab(id,btn){
  setActive("#adminTabs",btn);
 }
 
-/* تحميل وعرض */
+/* عرض البيانات */
 async function load(){
  const d=await api("getData");
  $("login").classList.add("hidden");
@@ -744,11 +723,9 @@ async function load(){
   $("userTabs").classList.add("hidden");
   userPanels.forEach(x=>$(x).classList.add("hidden"));
   $("admin").classList.remove("hidden");
-  accounts=d.accounts||[];
-  renderAccounts();
+  accounts=d.accounts||[];renderAccounts();
  }else{
-  const prev=account;
-  account=d.account;
+  const prev=account;account=d.account;
   if(!account||account.is_blocked)throw Error("الحساب موقوف أو غير موجود");
   if(prev&&prev.username===account.username&&!selfOp){
    const db=account.balance-prev.balance,dp=account.points-prev.points;
@@ -778,7 +755,8 @@ function renderStore(){
 function renderAccounts(){
  $("accounts").innerHTML=accounts.length?accounts.map(a=>`
   <div class="account" data-username="${esc(a.username)}">
-   <b>${esc(a.display_name||a.username)}</b><span class="badge ${a.is_blocked?"off":""}">${a.is_blocked?"موقوف":"نشط"}</span>
+   <b>${esc(a.display_name||a.username)}</b>
+   <span class="badge ${a.is_blocked?"off":""}">${a.is_blocked?"موقوف":"نشط"}</span>
    <p>الرصيد: ${esc(money(a.balance))}</p>
    <p>النقاط: ${Number(a.points||0).toLocaleString("en-US")} نقطة</p>
    <button class="${a.is_blocked?"btn":"danger"}" data-act="block" data-arg="${esc(a.username)}">${a.is_blocked?"إعادة تفعيل الحساب":"إيقاف الحساب"}</button>
@@ -791,11 +769,13 @@ const A={
  tab:el=>tab(el.dataset.arg,el),
  atab:el=>atab(el.dataset.arg,el),
  closeOp,
+ notificationSettings:()=>{
+  if(window.familyBankShowNotificationPrompt)window.familyBankShowNotificationPrompt();
+ },
 
  async login(){
   if(busy)return;
-  const admin=$("loginType").value==="admin";
-  const pin=$("pin").value;
+  const admin=$("loginType").value==="admin",pin=$("pin").value;
   if(!pin)return msg("loginMsg","أدخل الرقم السري",true);
   $("loginMsg").innerHTML="";
   const btn=$("loginBtn");btn.disabled=true;
@@ -806,13 +786,11 @@ const A={
    store.set("family_token",token);store.set("family_role",role);
    await load();
   });
-  btn.disabled=false;
-  if(ok)$("pin").value="";
+  btn.disabled=false;if(ok)$("pin").value="";
  },
 
  async buy(el){
-  const i=Number(el.dataset.arg);
-  const h=toHalalas($("price"+i).value);
+  const i=Number(el.dataset.arg),h=toHalalas($("price"+i).value);
   if(h===null)return msg("buyMsg"+i,"أدخل سعرًا صحيحًا بين 0.01 و100000 ريال",true);
   const price=h/100;
   if(!await ask("شراء من قسم "+cats[i]+" بسعر "+money(price)+"؟"))return;
@@ -829,15 +807,12 @@ const A={
   $("transferBox").classList.remove("hidden");
   $("transferTitle").textContent=transferType==="money"?"تحويل فلوس":"تحويل نقاط";
   $("receiver").textContent="المستلم: "+other;
-  const inp=$("transferAmount");
-  inp.value="";
+  const inp=$("transferAmount");inp.value="";
   inp.inputMode=transferType==="money"?"decimal":"numeric";
   inp.placeholder=transferType==="money"?"أدخل المبلغ بالريال":"أدخل عدد النقاط المعتمد";
   $("transferMsg").innerHTML="";
-  const isPts=transferType==="points";
-  const box=$("transferPts");
-  box.classList.toggle("hidden",!isPts);
-  inp.classList.toggle("hidden",isPts);
+  const isPts=transferType==="points",box=$("transferPts");
+  box.classList.toggle("hidden",!isPts);inp.classList.toggle("hidden",isPts);
   box.innerHTML=isPts?allowed.map(p=>`<button class="point-btn" data-act="pickTransferPts" data-arg="${p}">${p}</button>`).join(""):"";
   if(!isPts)inp.focus();
  },
@@ -845,22 +820,19 @@ const A={
  pickTransferPts(el){
   $("transferAmount").value=el.dataset.arg;
   document.querySelectorAll("#transferPts .point-btn").forEach(x=>x.classList.remove("active"));
-  el.classList.add("active");
-  $("transferMsg").innerHTML="";
+  el.classList.add("active");$("transferMsg").innerHTML="";
  },
 
  async sendTransfer(){
   if(busy)return;
-  let amount;
-  const raw=$("transferAmount").value;
+  let amount;const raw=$("transferAmount").value;
   if(transferType==="money"){
    const h=toHalalas(raw);
    if(h===null)return msg("transferMsg","أدخل مبلغًا صحيحًا بين 0.01 و100000 ريال",true);
    amount=h/100;
   }else if(transferType==="points"){
    const r=normalizeDigits(raw);amount=Number(r);
-   if(!/^\d+$/.test(r)||!allowed.includes(amount))
-    return msg("transferMsg","اختر عدد نقاط معتمد: "+allowed.join(" أو "),true);
+   if(!/^\d+$/.test(r)||!allowed.includes(amount))return msg("transferMsg","اختر عدد نقاط معتمد: "+allowed.join(" أو "),true);
   }else return msg("transferMsg","اختر نوع التحويل أولًا",true);
   if(!await ask("تأكيد التحويل؟"))return;
   const btn=$("sendTransferBtn");btn.disabled=true;
@@ -875,9 +847,8 @@ const A={
 
  pts(el){
   selectedPoints=Number(el.dataset.arg);
-  document.querySelectorAll(".point-btn").forEach(x=>x.classList.remove("active"));
-  el.classList.add("active");
-  updatePreview();
+  document.querySelectorAll("#pointButtons .point-btn").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");updatePreview();
  },
 
  async convert(){
@@ -887,11 +858,9 @@ const A={
   if(!await ask("تحويل "+selectedPoints+" نقطة إلى "+money(selectedPoints/200)+"؟"))return;
   const btn=$("convertBtn");btn.disabled=true;
   const ok=await run("جاري تحويل النقاط","جاري تنفيذ تحويل النقاط إلى رصيدك...","تم التحويل بنجاح","تم تحويل النقاط بنجاح.",async()=>{
-   await api("convertPoints",{points:selectedPoints,requestId:crypto.randomUUID()});
-   await load();
+   await api("convertPoints",{points:selectedPoints,requestId:crypto.randomUUID()});await load();
   });
-  btn.disabled=false;
-  if(ok)$("convertMsg").innerHTML="";
+  btn.disabled=false;if(ok)$("convertMsg").innerHTML="";
  },
 
  async changePin(){return pinChange("oldPin","newPin","pinMsg","تم تغيير الرقم السري بنجاح.")},
@@ -911,8 +880,7 @@ const A={
 
  async admin(el){
   if(busy)return;
-  const [kind,operation,id]=el.dataset.arg.split("|");
-  const username=$("target").value;
+  const [kind,operation,id]=el.dataset.arg.split("|"),username=$("target").value;
   let amount;
   if(kind==="balance"){
    const h=toHalalas($(id).value);
@@ -927,8 +895,7 @@ const A={
   const ok=await run("جاري تحديث الرصيد",kind==="points"?"جاري تعديل نقاط "+who+"...":"جاري تعديل رصيد "+who+"...","تمت العملية بنجاح","تم تحديث بيانات "+who+" بنجاح.",async()=>{
    if(kind==="balance")await api("mamaAdjustBalance",{username,amount,operation,requestId:crypto.randomUUID()});
    else await api("mamaAdjustPoints",{username,points:amount,operation,requestId:crypto.randomUUID()});
-   $(id).value="";
-   await load();
+   $(id).value="";await load();
   });
   if(ok)$("adminMsg").innerHTML="";
  },
@@ -937,8 +904,7 @@ const A={
   if(busy)return;
   if(!await ask("تأكيد تغيير حالة الحساب؟"))return;
   await run("جاري تحديث الحساب","يرجى الانتظار...","تم تحديث الحساب","تم تغيير حالة الحساب بنجاح.",async()=>{
-   await api("toggleBlock",{username:el.dataset.arg});
-   await load();
+   await api("toggleBlock",{username:el.dataset.arg});await load();
   });
  },
 
@@ -957,17 +923,17 @@ async function pinChange(oldId,newId,msgId,okText){
  const currentPin=$(oldId).value,newPin=$(newId).value;
  if(!currentPin)return msg(msgId,"أدخل الرقم الحالي",true);
  if(!/^\d{4,12}$/.test(newPin))return msg(msgId,"الرقم الجديد يجب أن يكون من 4 إلى 12 رقمًا",true);
- const ok=await run("جاري تغيير الرقم السري","يرجى الانتظار...","تم تغيير الرقم",okText,async()=>{await api("changePin",{currentPin,newPin})});
+ const ok=await run("جاري تغيير الرقم السري","يرجى الانتظار...","تم تغيير الرقم",okText,async()=>{
+  await api("changePin",{currentPin,newPin});
+ });
  if(ok){$(oldId).value="";$(newId).value="";$(msgId).innerHTML=""}
 }
 
 function clearSession(){
  token="";role="";account=null;accounts=[];
  store.del("family_token");store.del("family_role");
- $("app").classList.add("hidden");
- $("login").classList.remove("hidden");
- $("logoutBtn").classList.add("hidden");
- $("pin").value="";
+ $("app").classList.add("hidden");$("login").classList.remove("hidden");
+ $("logoutBtn").classList.add("hidden");$("pin").value="";
  tab("home",document.querySelector("#userTabs .tab"));
 }
 
@@ -975,8 +941,7 @@ function clearSession(){
 document.addEventListener("click",e=>{
  const el=e.target.closest("[data-act]");
  if(!el||el.disabled)return;
- const fn=A[el.dataset.act];
- if(!fn)return;
+ const fn=A[el.dataset.act];if(!fn)return;
  Promise.resolve().then(()=>fn(el)).catch(err=>{console.error(err);toast(err.message||"حدث خطأ",true)});
 });
 document.addEventListener("keydown",e=>{
