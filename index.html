@@ -454,6 +454,7 @@ function newToken(){
 function showLogin(){
  $("login").classList.remove("hidden");$("app").classList.add("hidden");
  $("logoutBtn").classList.add("hidden");$("pin").value="";
+ transferType="";$("transferBox").classList.add("hidden");clearMsg("transferMsg");
 }
 function enter(){
  const s=session();
@@ -479,9 +480,12 @@ function showAdminTab(name){
  ["balances","accountsPanel","settingsPanel"].forEach(x=>$("admin-"+x).classList.toggle("hidden",x!==name));
  document.querySelectorAll("#adminTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.arg===name));
 }
+const PAIR={azooz:"sahab",sahab:"azooz"}; /* عزوز ⇄ سحاب */
 function otherUser(name){
+ const k=PAIR[name];
+ if(k&&DB.users[k])return DB.users[k];
  const keys=Object.keys(DB.users);
- return DB.users[keys.find(k=>k!==name)]||DB.users[name];
+ return DB.users[keys.find(x=>x!==name)]||DB.users[name];
 }
 function render(){
  const s=session();if(!s)return;
