@@ -1,10 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بنك العائلة</title>
+
+<!-- إعدادات التطبيق -->
+<meta name="theme-color" content="#176b45">
+<meta name="application-name" content="بنك العائلة">
+<meta name="apple-mobile-web-app-title" content="بنك العائلة">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
 <style>
 :root{--g:#176b45;--g2:#0f4f33;--bg:#f3f6f4;--card:#fff;--line:#e2eae5;--ink:#1d2822;--mut:#6f7c74;--soft:#e9f4ed;--red:#c83f45;--redbg:#fff0f0;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -127,10 +140,32 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
 .stat.flash{animation:flash .9s}
 @keyframes pulse{50%{opacity:.35}}
 @keyframes flash{from{box-shadow:0 0 0 4px #2bb67355}}
+
+/* نافذة تثبيت التطبيق فقط */
+.install-card{max-width:370px}
+.install-icon{width:88px;height:88px;object-fit:contain;border-radius:22px;margin:0 auto 14px;box-shadow:0 5px 16px #176b4520}
+.install-actions{display:flex;gap:10px}
+.install-actions button{flex:1}
+.install-help{font-size:13px;color:var(--mut);background:var(--soft);border-radius:11px;padding:12px;margin-top:12px;text-align:right}
 </style>
 </head>
+
 <body>
 <div class="bg" aria-hidden="true"><span class="dots"></span><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="c4"></span><span class="c5"></span></div>
+
+<!-- نافذة التثبيت -->
+<div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+ <div class="card install-card">
+  <img class="install-icon" src="./icon.svg" alt="شعار بنك العائلة">
+  <h3 id="installTitle">هل تريد تثبيت التطبيق؟</h3>
+  <p>ثبّت بنك العائلة على جوالك للوصول إليه بسهولة من الشاشة الرئيسية.</p>
+  <div class="install-actions">
+   <button id="installNow" class="btn">تثبيت</button>
+   <button id="installLater" class="light">لاحقًا</button>
+  </div>
+  <div id="installHelp" class="install-help hidden"></div>
+ </div>
+</div>
 
 <div id="operationOverlay" class="ov hidden" role="alertdialog" aria-live="polite">
  <div class="card">
@@ -319,6 +354,106 @@ h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradi
 <div id="toast" class="hidden"></div>
 
 <script>
+/* إدارة التثبيت */
+(()=>{
+"use strict";
+
+const INSTALL_KEY="family_bank_install_prompt_seen";
+const overlay=document.getElementById("installOverlay");
+const installBtn=document.getElementById("installNow");
+const laterBtn=document.getElementById("installLater");
+const help=document.getElementById("installHelp");
+
+let deferredPrompt=null;
+
+function isInstalled(){
+ return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+
+function isIOS(){
+ return /iphone|ipad|ipod/i.test(navigator.userAgent) &&
+        !window.MSStream;
+}
+
+function closeInstall(){
+ overlay.classList.add("hidden");
+}
+
+function showInstall(){
+ if(isInstalled())return;
+ if(localStorage.getItem(INSTALL_KEY))return;
+ setTimeout(()=>{
+  if(!isInstalled() && !localStorage.getItem(INSTALL_KEY)){
+   overlay.classList.remove("hidden");
+  }
+ },900);
+}
+
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredPrompt=event;
+});
+
+window.addEventListener("appinstalled",()=>{
+ deferredPrompt=null;
+ localStorage.setItem(INSTALL_KEY,"installed");
+ closeInstall();
+});
+
+laterBtn.addEventListener("click",()=>{
+ localStorage.setItem(INSTALL_KEY,"later");
+ closeInstall();
+});
+
+installBtn.addEventListener("click",async()=>{
+ if(isInstalled()){
+  closeInstall();
+  return;
+ }
+
+ if(deferredPrompt){
+  try{
+   deferredPrompt.prompt();
+   const result=await deferredPrompt.userChoice;
+   deferredPrompt=null;
+
+   if(result.outcome==="accepted"){
+    localStorage.setItem(INSTALL_KEY,"installed");
+    closeInstall();
+   }else{
+    localStorage.setItem(INSTALL_KEY,"later");
+    closeInstall();
+   }
+  }catch(error){
+   help.textContent="تعذر فتح نافذة التثبيت. جرّب قائمة المتصفح.";
+   help.classList.remove("hidden");
+  }
+  return;
+ }
+
+ if(isIOS()){
+  help.innerHTML="لتثبيت التطبيق على iPhone: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».";
+ }else{
+  help.textContent="التثبيت غير متاح حاليًا من هذا المتصفح. افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». تأكد من فتح الموقع عبر HTTPS.";
+ }
+ help.classList.remove("hidden");
+});
+
+if("serviceWorker" in navigator && location.protocol==="https:"){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .catch(error=>console.error("Service Worker:",error));
+ });
+}
+
+if(!isInstalled()){
+ showInstall();
+}
+})();
+</script>
+
+<script>
 /* كل الكود داخل دالة مغلقة لتجنب تعارض الأسماء مع عناصر الصفحة (id) */
 (()=>{
 "use strict";
@@ -329,7 +464,7 @@ const $=id=>document.getElementById(id);
 /* ===== إعداد المزامنة بين الأجهزة (Supabase) — اتركه فارغًا للعمل محليًا ===== */
 const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co",SB_KEY="sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
 
-/* تخزين آمن: لا يكسر الصفحة إذا كان التخزين محظورًا */
+/* تخزين آمن */
 const store={
  get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -340,7 +475,6 @@ let token=store.get("family_token"),role=store.get("family_role");
 let account=null,accounts=[],transferType="",selectedPoints=25,busy=false,closeTimer=null,toastTimer=null;
 let selfOp=false,syncTimer=null,liveTimer=null;
 
-/* ---------- أدوات ---------- */
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(n){return Number(n||0).toFixed(2)+" ر.س"}
 function normalizeDigits(v){
@@ -368,7 +502,6 @@ function settleLive(){
  liveTimer=setTimeout(()=>{const b=liveBase();navigator.onLine?setLive(b[0],b[1]):setLive("err","غير متصل")},1500);
 }
 
-/* نافذة تأكيد خاصة (confirm الافتراضي يُحظر في بعض البيئات فيعيد false بصمت) */
 function ask(text){
  return new Promise(res=>{
   $("cfText").textContent=text;
@@ -379,7 +512,7 @@ function ask(text){
  });
 }
 
-/* ---------- قاعدة البيانات: محلية + قناة بث فورية بين النوافذ ---------- */
+/* قاعدة البيانات */
 const DB_KEY="family_bank_db";
 const bc=("BroadcastChannel" in window)?new BroadcastChannel("family_bank_sync"):null;
 let DB=null;
@@ -392,7 +525,7 @@ function dbInit(){
   },mama:{pin:"1111"},sessions:{},done:[]};
   dbSave();
  }
- if(DB.v!==2){ /* ترحيل لمرة واحدة: إعادة الأرقام السرية إلى 1111 مع الإبقاء على الأرصدة */
+ if(DB.v!==2){
   Object.values(DB.users).forEach(u=>u.pin="1111");
   DB.mama=DB.mama||{};DB.mama.pin="1111";DB.sessions={};DB.v=2;dbSave();
  }
@@ -413,7 +546,7 @@ async function apiRaw(action,data={}){
   return u;
  };
  const needAdmin=()=>{if(!sess||sess.role!=="admin")fail("هذه العملية لماما فقط")};
- const dup=()=>{ /* منع تكرار نفس الطلب */
+ const dup=()=>{
   if(data.requestId){
    if(d.done.includes(data.requestId))fail("تم تنفيذ هذه العملية مسبقًا");
    d.done.push(data.requestId);if(d.done.length>200)d.done.shift();
@@ -508,7 +641,7 @@ async function apiRaw(action,data={}){
  }
 }
 
-/* ---------- طبقة المزامنة: قفل ذرّي + Supabase اختياري ---------- */
+/* المزامنة */
 let sb=null,ver=0;
 if(SB_URL&&SB_KEY&&window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}}
 function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي فقط — لا يتزامن مع الأجهزة الأخرى"]}
@@ -516,21 +649,21 @@ function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي ف
  if(!sb)console.warn("وضع محلي: SB_URL/SB_KEY فارغان أو مكتبة Supabase لم تُحمَّل؛ البيانات لن تنتقل بين الأجهزة.")}
 
 async function pull(){
- DB=null; /* لا نعتمد على أي نسخة قديمة في الذاكرة */
+ DB=null;
  let r;
  try{r=await sb.from("bank").select("data,version").eq("id",1).single()}
  catch(e){throw Error("تعذر الاتصال بالخادم، تحقق من الإنترنت")}
  if(r.error)throw Error("تعذر قراءة البيانات من الخادم: "+(r.error.message||"تحقق من جدول bank وسياسات RLS"));
  ver=r.data.version;
  if(r.data.data&&r.data.data.users)store.set(DB_KEY,JSON.stringify(r.data.data));
- else store.del(DB_KEY); /* الخادم فارغ: ابدأ بالقيم الافتراضية بدل أي نسخة محلية قديمة */
+ else store.del(DB_KEY);
 }
 async function push(){
  let r;
  try{r=await sb.from("bank").update({data:DB,version:ver+1}).eq("id",1).eq("version",ver).select("version")}
  catch(e){throw Error("انقطع الاتصال أثناء الحفظ، لم تتم العملية")}
  if(r.error)throw Error("تعذر حفظ العملية على الخادم: "+(r.error.message||""));
- if(!r.data||!r.data.length)return false; /* تعارض: أحدهم سبقك */
+ if(!r.data||!r.data.length)return false;
  ver=r.data[0].version;return true;
 }
 function api(action,data){
@@ -540,7 +673,7 @@ function api(action,data){
    await pull();
    const before=store.get(DB_KEY);
    const res=await apiRaw(action,data);
-   if(store.get(DB_KEY)===before)return res; /* قراءة فقط */
+   if(store.get(DB_KEY)===before)return res;
    if(await push())return res;
   }
   throw Error("الخادم مشغول، حاول مرة أخرى");
@@ -548,7 +681,7 @@ function api(action,data){
  return(navigator.locks&&navigator.locks.request)?navigator.locks.request("family_bank_lock",go):go();
 }
 
-/* ---------- نافذة العملية ---------- */
+/* نافذة العملية */
 function showOp(title,text){
  clearTimeout(closeTimer);
  $("operationLoader").classList.remove("hidden");
@@ -575,17 +708,18 @@ function closeOp(){
 async function run(title,text,okTitle,okText,fn){
  if(busy)return false;
  busy=true;selfOp=true;setLive("work",title+"...");
- try{await fn();toast("✓ "+okText);setLive(sb?"ok":"err",sb?"تم لحظيًا ✓":"تم محليًا فقط");settleLive();return true}
+ try{showOp(title,text);await fn();opSuccess(okTitle,okText);toast("✓ "+okText);setLive(sb?"ok":"err",sb?"تم لحظيًا ✓":"تم محليًا فقط");settleLive();return true}
  catch(e){
+  $("operationOverlay").classList.add("hidden");
   toast(!navigator.onLine?"لا يوجد اتصال، لم تتم العملية":(e.message||"حدث خطأ"),true);
   setLive("err","فشلت العملية");settleLive();
-  if(token)load().catch(()=>{}); /* إعادة مزامنة آمنة بعد الفشل */
+  if(token)load().catch(()=>{});
   return false;
  }
  finally{busy=false;selfOp=false}
 }
 
-/* ---------- التنقل ---------- */
+/* التنقل */
 const userPanels=["home","transfer","convert","store","settings"];
 function setActive(container,btn){
  document.querySelectorAll(container+" .tab").forEach(x=>x.classList.remove("active"));
@@ -600,7 +734,7 @@ function atab(id,btn){
  setActive("#adminTabs",btn);
 }
 
-/* ---------- تحميل وعرض ---------- */
+/* تحميل وعرض */
 async function load(){
  const d=await api("getData");
  $("login").classList.add("hidden");
@@ -616,7 +750,6 @@ async function load(){
   const prev=account;
   account=d.account;
   if(!account||account.is_blocked)throw Error("الحساب موقوف أو غير موجود");
-  /* تنبيه المستلم عند وصول تحويل من الطرف الآخر */
   if(prev&&prev.username===account.username&&!selfOp){
    const db=account.balance-prev.balance,dp=account.points-prev.points;
    if(db>0.0001){toast("💰 وصلك "+money(db));$("balance").parentElement.classList.add("flash")}
@@ -653,7 +786,7 @@ function renderAccounts(){
 }
 function updatePreview(){$("convertValue").textContent=money(selectedPoints/200)}
 
-/* ---------- الإجراءات ---------- */
+/* الإجراءات */
 const A={
  tab:el=>tab(el.dataset.arg,el),
  atab:el=>atab(el.dataset.arg,el),
@@ -838,7 +971,7 @@ function clearSession(){
  tab("home",document.querySelector("#userTabs .tab"));
 }
 
-/* ---------- ربط الأحداث (تفويض واحد لكل الأزرار) ---------- */
+/* ربط الأحداث */
 document.addEventListener("click",e=>{
  const el=e.target.closest("[data-act]");
  if(!el||el.disabled)return;
@@ -853,16 +986,14 @@ document.addEventListener("keydown",e=>{
 $("loginType").addEventListener("change",e=>$("userBox").classList.toggle("hidden",e.target.value==="admin"));
 window.addEventListener("unhandledrejection",e=>{console.error(e.reason);toast("حدث خطأ غير متوقع",true)});
 
-/* قوائم النقاط في لوحة ماما */
 const opts='<option value="">اختر عدد النقاط</option>'+allowed.map(p=>`<option value="${p}">${p} نقطة</option>`).join("");
 $("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
 
-/* ---------- فتح الجلسة المحفوظة ---------- */
 if(token&&role){
  load().catch(e=>{clearSession();toast(e.message||"تعذر فتح الحساب، سجّل الدخول من جديد",true)});
 }
 
-/* ---------- التحديث اللحظي ---------- */
+/* التحديث اللحظي */
 function scheduleRefresh(){
  clearTimeout(syncTimer);
  syncTimer=setTimeout(async()=>{
@@ -871,7 +1002,7 @@ function scheduleRefresh(){
   catch(e){
    const m=e.message||"";
    if(/الجلسة|موقوف|غير موجود/.test(m)){clearSession();toast(m,true)}
-   else{setLive("err","تعذر التحديث");toast(m||"تعذر تحديث البيانات",true)} /* نُبقي الأرصدة المعروضة كما هي */
+   else{setLive("err","تعذر التحديث");toast(m||"تعذر تحديث البيانات",true)}
   }
  },30);
 }
@@ -886,7 +1017,6 @@ window.addEventListener("pagehide",()=>{try{bc&&bc.close()}catch(e){}});
 const pollId=setInterval(()=>{if(sb&&!document.hidden)scheduleRefresh()},5000);
 window.addEventListener("pagehide",()=>clearInterval(pollId));
 
-/* اشتراك Supabase Realtime (يعمل فقط عند ضبط SB_URL و SB_KEY) */
 if(sb){
  const ch=sb.channel("bank-live")
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"bank"},p=>{
@@ -896,7 +1026,7 @@ if(sb){
    if(s==="SUBSCRIBED")setLive("ok","متصل لحظيًا");
    else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s))setLive("err","انقطع الاتصال");
   });
- window.addEventListener("pagehide",()=>{try{sb.removeChannel(ch)}catch(e){}}); /* تنظيف الاشتراك */
+ window.addEventListener("pagehide",()=>{try{sb.removeChannel(ch)}catch(e){}});
 }
 })();
 </script>
