@@ -1,0 +1,23 @@
+
+{
+  "id": "./",
+  "name": "بنك العائلة",
+  "short_name": "بنك العائلة",
+  "description": "إدارة أموال ونقاط العائلة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f4",
+  "theme_color": "#176b45",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
