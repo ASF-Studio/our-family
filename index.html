@@ -318,7 +318,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:")
 
 const cats=["🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","🍫 حلويات وسناكات","🧸 ألعاب","🎮 ترفيه","🎁 هدايا","📚 كتب وقرطاسية","🎒 أدوات مدرسية","👕 ملابس وإكسسوارات","⚽ رياضة","🧴 عناية ونظافة","🏠 أغراض منزلية","🎨 هوايات وفنون","📱 إلكترونيات","🌟 أشياء متنوعة"];
 const allowed=[25,50,75,100,150,200,250,500,1000];
-const HALALAS_PER_POINT=1; /* كل نقطة = هللة (100 نقطة = 1 ر.س) */
+const HALALAS_PER_POINT=0.5; /* 1000 نقطة = 5 ر.س (500 هللة) — كل نقطة نصف هللة */
+const pointsValue=n=>Math.round(n*HALALAS_PER_POINT); /* بالهللات، مقرّب لأقرب هللة */
 const $=id=>document.getElementById(id);
 
 const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co";
@@ -495,7 +496,7 @@ function render(){
  $("balance").textContent=money(u.balance);
  $("points").textContent=u.points+" نقطة";
  $("convertCurrent").textContent=u.points;
- $("convertValue").textContent=money(selectedPoints*HALALAS_PER_POINT);
+ $("convertValue").textContent=money(pointsValue(selectedPoints));
  document.querySelectorAll("#pointButtons .point-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.arg)===selectedPoints));
  if(transferType)$("receiver").textContent="المستلم: "+otherUser(u.username).display_name;
 }
@@ -606,7 +607,7 @@ const actions={
  },
  async convert(){
   const u=curUser();if(!u||busy)return;
-  const n=selectedPoints,add=n*HALALAS_PER_POINT;
+  const n=selectedPoints,add=pointsValue(n);
   if(!await ask("تحويل "+n+" نقطة إلى "+money(add)+"؟"))return;
   busy=true;opStart("جاري تحويل النقاط");
   try{
