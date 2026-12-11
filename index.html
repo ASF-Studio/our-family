@@ -7,8 +7,11 @@
 <meta name="theme-color" content="#176b45">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="بنك العائلة">
 
@@ -23,13 +26,6 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .logo{font-size:22px;font-weight:800;color:var(--g);display:flex;align-items:center;gap:10px;white-space:nowrap}
 .logo-mark{width:39px;height:39px;flex:none;display:block;filter:drop-shadow(0 3px 5px #176b4520)}
 .logo-mark svg{width:100%;height:100%;display:block}
-.logo-mark img,
-.install-icon img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-}
 .wrap{max-width:860px;margin:20px auto;padding:0 14px;position:relative;z-index:1}
 .panel{background:rgba(255,255,255,.9);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 8px 28px #176b450d}
 h2{font-size:20px;margin:0 0 16px;display:flex;align-items:center;gap:8px}
@@ -135,7 +131,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true">
  <div class="card install-card">
   <div class="install-icon" role="img" aria-label="شعار بنك العائلة">
-    <img src="./icon.svg" alt="بنك العائلة">
+   <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="bgI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#239b67"/><stop offset="1" stop-color="#0b4930"/></linearGradient></defs>
+    <rect width="512" height="512" rx="112" fill="url(#bgI)"/>
+    <path d="M90 210L256 105l166 105v24H90z" fill="#fff"/>
+    <path d="M112 245h288v155H112z" fill="#fff"/>
+    <path d="M88 410h336v30H88z" fill="#d8f2e2"/>
+    <g fill="#176b45"><rect x="145" y="260" width="48" height="110" rx="8"/><rect x="232" y="260" width="48" height="110" rx="8"/><rect x="319" y="260" width="48" height="110" rx="8"/></g>
+    <path d="M215 185h82" stroke="#176b45" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="256" cy="165" r="13" fill="#176b45"/>
+   </svg>
   </div>
   <h3>هل تريد تثبيت التطبيق؟</h3>
   <p>ثبّت بنك العائلة على جوالك للوصول إليه بسهولة من الشاشة الرئيسية.</p>
@@ -184,12 +189,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <header>
  <div class="logo">
-  <span class="logo-mark">
-    <img src="./icon.svg" alt="شعار بنك العائلة">
+  <span class="logo-mark" role="img" aria-label="شعار بنك العائلة">
+   <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="bgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#239b67"/><stop offset="1" stop-color="#0b4930"/></linearGradient></defs>
+    <rect width="512" height="512" rx="112" fill="url(#bgH)"/>
+    <path d="M90 210L256 105l166 105v24H90z" fill="#fff"/>
+    <path d="M112 245h288v155H112z" fill="#fff"/>
+    <path d="M88 410h336v30H88z" fill="#d8f2e2"/>
+    <g fill="#176b45"><rect x="145" y="260" width="48" height="110" rx="8"/><rect x="232" y="260" width="48" height="110" rx="8"/><rect x="319" y="260" width="48" height="110" rx="8"/></g>
+    <path d="M215 185h82" stroke="#176b45" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="256" cy="165" r="13" fill="#176b45"/>
+   </svg>
   </span>
   بنك العائلة
  </div>
- <span id="live" class="live" data-s="ok"><i></i><b>متصل لحظيًا</b></span>
+ <span id="live" class="live" data-s="work"><i></i><b>جاري الاتصال...</b></span>
  <button id="logoutBtn" class="light hidden" data-act="logout">خروج</button>
 </header>
 
@@ -242,7 +256,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <h3 id="transferTitle"></h3>
    <div id="receiver" class="notice"></div>
    <div id="transferPts" class="point-buttons hidden"></div>
-   <input id="transferAmount" type="text" autocomplete="off" placeholder="أدخل المبلغ أو النقاط">
+   <input id="transferAmount" class="money-input" type="text" inputmode="decimal" autocomplete="off" placeholder="أدخل المبلغ">
    <button id="sendTransferBtn" class="btn full" data-act="sendTransfer">تأكيد التحويل</button>
    <div id="transferMsg"></div>
   </div>
@@ -360,65 +374,58 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div id="toast" class="hidden"></div>
 
 <script>
-/* تثبيت بنك العائلة على الآيفون فقط */
+/* تثبيت بنك العائلة على الآيفون */
 (() => {
   "use strict";
-
   const KEY = "family_bank_install_prompt_seen";
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
   const overlay = document.getElementById("installOverlay");
   const installBtn = document.getElementById("installNow");
   const laterBtn = document.getElementById("installLater");
   const help = document.getElementById("installHelp");
 
   const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
-
   const isInstalled = () =>
     window.navigator.standalone === true ||
     window.matchMedia("(display-mode: standalone)").matches;
+
+  const seenRecently = () => {
+    try {
+      const t = Number(localStorage.getItem(KEY));
+      return t && Date.now() - t < WEEK;
+    } catch (e) { return false; }
+  };
 
   function closeInstall() {
     if (overlay) overlay.classList.add("hidden");
   }
 
   function showInstall() {
-    if (!isIPhone || isInstalled() || localStorage.getItem(KEY)) {
-      closeInstall();
-      return;
-    }
-
+    if (!overlay || !isIPhone || isInstalled() || seenRecently()) return;
     setTimeout(() => {
-      if (isIPhone && !isInstalled() && !localStorage.getItem(KEY)) {
-        overlay.classList.remove("hidden");
-      }
+      if (!isInstalled() && !seenRecently()) overlay.classList.remove("hidden");
     }, 900);
   }
 
   if (laterBtn) {
     laterBtn.addEventListener("click", () => {
-      localStorage.setItem(KEY, "later");
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
       closeInstall();
     });
   }
 
   if (installBtn) {
     installBtn.addEventListener("click", () => {
-      if (!isIPhone || isInstalled()) {
-        closeInstall();
-        return;
-      }
-
+      if (!isIPhone || isInstalled()) { closeInstall(); return; }
       help.textContent =
-        "لتثبيت بنك العائلة على الآيفون: افتح الموقع في Safari، واضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».";
-
+        "لتثبيت بنك العائلة على الآيفون: اضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية»، وبعدها اضغط «إضافة».";
       help.classList.remove("hidden");
     });
   }
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./service-worker.js")
-        .catch(console.error);
+      navigator.serviceWorker.register("./service-worker.js").catch(console.error);
     });
   }
 
@@ -434,15 +441,15 @@ const KEY="family_bank_notification_choice";
 const overlay=document.getElementById("notificationOverlay");
 const yes=document.getElementById("notificationYes");
 const later=document.getElementById("notificationLater");
-
 function showNotificationPrompt(){
- if(localStorage.getItem(KEY))return;
+ try{if(localStorage.getItem(KEY))return}catch(e){}
  setTimeout(()=>{
-  if(!localStorage.getItem(KEY))overlay.classList.remove("hidden");
+  let seen="";try{seen=localStorage.getItem(KEY)}catch(e){}
+  if(!seen)overlay.classList.remove("hidden");
  },1800);
 }
 function choose(value){
- localStorage.setItem(KEY,value);
+ try{localStorage.setItem(KEY,value)}catch(e){}
  overlay.classList.add("hidden");
  if(value==="yes")showToast("تم حفظ تفضيلك التجريبي للإشعارات");
  else showToast("تقدر تغيّر اختيارك لاحقًا من الإعدادات");
@@ -456,7 +463,7 @@ function showToast(text){
 yes.addEventListener("click",()=>choose("yes"));
 later.addEventListener("click",()=>choose("later"));
 window.familyBankShowNotificationPrompt=()=>{
- localStorage.removeItem(KEY);
+ try{localStorage.removeItem(KEY)}catch(e){}
  overlay.classList.remove("hidden");
 };
 showNotificationPrompt();
@@ -469,10 +476,13 @@ showNotificationPrompt();
 
 const cats=["🛒 بقالة","🍔 وجبات وأكل","🥤 مشروبات","🍫 حلويات وسناكات","🧸 ألعاب","🎮 ترفيه","🎁 هدايا","📚 كتب وقرطاسية","🎒 أدوات مدرسية","👕 ملابس وإكسسوارات","⚽ رياضة","🧴 عناية ونظافة","🏠 أغراض منزلية","🎨 هوايات وفنون","📱 إلكترونيات","🌟 أشياء متنوعة"];
 const allowed=[25,50,75,100,150,200,250,500,1000];
+const HALALAS_PER_POINT=1; /* كل نقطة = هللة واحدة (100 نقطة = 1 ر.س). غيّر الرقم لتغيير سعر النقطة */
 const $=id=>document.getElementById(id);
 
 const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co";
 const SB_KEY="sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
+let sb=null;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 
 const store={
  get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
@@ -480,14 +490,14 @@ const store={
  del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
 
-let token=store.get("family_token"),role=store.get("family_role");
-let account=null,accounts=[],transferType="",selectedPoints=25,busy=false,closeTimer=null,toastTimer=null;
-let selfOp=false,syncTimer=null,liveTimer=null;
+let token=store.get("family_token");
+let transferType="",selectedPoints=25,selectedTransferPts=25,currentTab="home";
+let toastTimer=null,closeTimer=null,selfOp=false,busy=false;
 
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]))}
-function money(n){return Number(n||0).toFixed(2)+" ر.س"}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(h){return (Number(h||0)/100).toFixed(2)+" ر.س"}
 function normalizeDigits(v){
- return String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶٧٨٩".indexOf(d)).replace(/٫/g,".").trim();
+ return String(v==null?"":v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").trim();
 }
 function toHalalas(raw){
  raw=normalizeDigits(raw).replace(",",".");
@@ -497,19 +507,15 @@ function toHalalas(raw){
  return Number.isSafeInteger(t)&&t>0&&t<=10000000?t:null;
 }
 function msg(id,text,error){
- $(id).innerHTML='<div class="message '+(error?"error":"")+'">'+esc(text)+'</div>';
+ const e=$(id);if(e)e.innerHTML='<div class="message '+(error?"error":"")+'">'+esc(text)+'</div>';
 }
+function clearMsg(id){const e=$(id);if(e)e.innerHTML=""}
 function toast(text,err){
  const t=$("toast");t.textContent=text;t.className=err?"err":"";
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>t.classList.add("hidden"),2600);
 }
 function setLive(s,t){const e=$("live");e.dataset.s=s;e.querySelector("b").textContent=t}
-function liveBase(){return sb?["ok","متصل لحظيًا"]:["err","محلي فقط — لا يتزامن مع الأجهزة الأخرى"]}
-function settleLive(){
- clearTimeout(liveTimer);
- liveTimer=setTimeout(()=>{const b=liveBase();navigator.onLine?setLive(b[0],b[1]):setLive("err","غير متصل")},1500);
-}
 function ask(text){
  return new Promise(res=>{
   $("cfText").textContent=text;
@@ -520,27 +526,366 @@ function ask(text){
  });
 }
 
-/* قاعدة البيانات المحلية */
+/* نافذة العملية */
+function opStart(title,text){
+ clearTimeout(closeTimer);
+ $("operationTitle").textContent=title;
+ $("operationText").textContent=text||"يرجى الانتظار...";
+ $("operationLoader").classList.remove("hidden");
+ $("operationSuccess").classList.add("hidden");
+ $("operationClose").classList.add("hidden");
+ $("operationOverlay").classList.remove("hidden");
+}
+function opDone(title,text){
+ $("operationTitle").textContent=title;
+ $("operationText").textContent=text||"";
+ $("operationLoader").classList.add("hidden");
+ $("operationSuccess").classList.remove("hidden");
+ $("operationClose").classList.remove("hidden");
+ clearTimeout(closeTimer);
+ closeTimer=setTimeout(opClose,2200);
+}
+function opFail(text){opClose();toast(text,true)}
+function opClose(){clearTimeout(closeTimer);$("operationOverlay").classList.add("hidden")}
+
+/* قاعدة البيانات المحلية + المزامنة مع Supabase (جدول bank، صف واحد id=main) */
 const DB_KEY="family_bank_db";
-const bc=("BroadcastChannel"in window)?new BroadcastChannel("family_bank_sync"):null;
+const bc=("BroadcastChannel" in window)?new BroadcastChannel("family_bank_sync"):null;
 let DB=null;
+
+function freshDB(){
+ return {users:{
+  azooz:{username:"azooz",display_name:"عزوز",balance:0,points:0,is_blocked:false,pin:"1111"},
+  sahab:{username:"sahab",display_name:"سحاب",balance:0,points:0,is_blocked:false,pin:"1111"}
+ },mama:{pin:"1111"},sessions:{},v:3};
+}
 function dbInit(){
- try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
- if(!DB||!DB.users){
-  DB={users:{
-   azooz:{username:"azooz",display_name:"عزوز",balance:0,points:0,is_blocked:false,pin:"1111"},
-   sahab:{username:"sahab",display_name:"سحاب",balance:0,points:0,is_blocked:false,pin:"1111"}
-  },mama:{pin:"1111"},sessions:{},done:[],v:2};
-  dbSave();
+ try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){DB=null}
+ if(!DB||!DB.users){DB=freshDB();dbSave(true)}
+ else if(DB.v!==3){
+  Object.values(DB.users).forEach(u=>{u.balance=Math.round(Number(u.balance||0)*(DB.v===2?100:1));u.pin=u.pin||"1111"});
+  DB.mama=DB.mama||{pin:"1111"};DB.sessions=DB.sessions||{};DB.v=3;dbSave(true);
  }
- if(DB.v!==2){
-  Object.values(DB.users).forEach(u=>u.pin="1111");
-  DB.mama=DB.mama||{};DB.mama.pin="1111";DB.sessions={};DB.v=2;dbSave();
- }
- return DB;
 }
-function dbSave(){
+function dbSave(skipBc){
  store.set(DB_KEY,JSON.stringify(DB));
- try{bc&&bc.postMessage(Date.now())}catch(e){}
+ if(!skipBc)try{bc&&bc.postMessage(Date.now())}catch(e){}
 }
-const
+async function pull(){
+ if(!sb)return;
+ try{
+  const {data,error}=await sb.from("bank").select("data").eq("id","main").maybeSingle();
+  if(error)throw error;
+  if(data&&data.data&&data.data.users){
+   DB=data.data;DB.sessions=DB.sessions||{};store.set(DB_KEY,JSON.stringify(DB));
+  }else await push();
+  setLive("ok","متصل لحظيًا");
+ }catch(e){setLive("err","تعذر الاتصال — يعمل محليًا")}
+}
+async function push(){
+ if(!sb)return;
+ try{
+  selfOp=true;
+  const {error}=await sb.from("bank").upsert({id:"main",data:DB,updated_at:new Date().toISOString()});
+  if(error)throw error;
+  setLive("ok","متصل لحظيًا");
+ }catch(e){setLive("err","تعذرت المزامنة")}
+ finally{setTimeout(()=>{selfOp=false},900)}
+}
+/* تنفيذ تعديل: اسحب آخر نسخة، عدّل، احفظ، وادفع */
+async function mutate(fn){
+ await pull();
+ const r=fn();
+ if(r&&r.error)return r;
+ dbSave();await push();render();
+ return r||{ok:true};
+}
+
+/* الجلسات */
+function session(){return token&&DB.sessions&&DB.sessions[token]||null}
+function curUser(){const s=session();return s&&s.role==="user"?DB.users[s.username]:null}
+function newToken(){
+ const a=new Uint8Array(16);
+ try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<16;i++)a[i]=Math.random()*256}
+ return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+/* العرض */
+function showLogin(){
+ $("login").classList.remove("hidden");
+ $("app").classList.add("hidden");
+ $("logoutBtn").classList.add("hidden");
+ $("pin").value="";
+}
+function enter(){
+ const s=session();
+ if(!s){showLogin();return}
+ if(s.role==="user"){
+  const u=DB.users[s.username];
+  if(!u||u.is_blocked){token="";store.del("family_token");showLogin();return}
+ }
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("logoutBtn").classList.remove("hidden");
+ const adm=s.role==="admin";
+ $("userTabs").classList.toggle("hidden",adm);
+ $("admin").classList.toggle("hidden",!adm);
+ ["home","transfer","convert","store","settings"].forEach(x=>$(x).classList.add("hidden"));
+ if(!adm)showTab(currentTab);
+ render();
+}
+function showTab(name){
+ currentTab=name;
+ ["home","transfer","convert","store","settings"].forEach(x=>$(x).classList.toggle("hidden",x!==name));
+ document.querySelectorAll("#userTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.arg===name));
+}
+function showAdminTab(name){
+ ["balances","accountsPanel","settingsPanel"].forEach(x=>$("admin-"+x).classList.toggle("hidden",x!==name));
+ document.querySelectorAll("#adminTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.arg===name));
+}
+function setText(id,t){
+ const e=$(id);if(e.textContent!==t){e.textContent=t;const p=e.closest(".stat");if(p){p.classList.remove("flash");void p.offsetWidth;p.classList.add("flash")}}
+}
+function render(){
+ const s=session();if(!s)return;
+ if(s.role==="admin"){renderAccounts();return}
+ const u=DB.users[s.username];if(!u)return;
+ $("name").textContent=u.display_name;
+ setText("balance",money(u.balance));
+ setText("points",u.points+" نقطة");
+ $("convertCurrent").textContent=u.points;
+ $("convertValue").textContent=money(selectedPoints*HALALAS_PER_POINT);
+ document.querySelectorAll("#pointButtons .point-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.arg)===selectedPoints));
+ const other=otherUser(u.username);
+ if(transferType&&$("receiver"))$("receiver").textContent="المستلم: "+other.display_name;
+}
+function renderAccounts(){
+ const list=Object.values(DB.users);
+ $("accounts").innerHTML=list.length?list.map(u=>
+  '<div class="account"><p><b>'+esc(u.display_name)+'</b>'+
+  '<span class="badge '+(u.is_blocked?"off":"")+'">'+(u.is_blocked?"موقوف":"نشط")+'</span></p>'+
+  '<p>الرصيد: <b>'+money(u.balance)+'</b></p><p>النقاط: <b>'+u.points+'</b></p>'+
+  '<button class="'+(u.is_blocked?"btn":"danger")+'" data-act="block" data-arg="'+esc(u.username)+'">'+(u.is_blocked?"تفعيل الحساب":"إيقاف الحساب")+'</button></div>'
+ ).join(""):'<div class="empty">لا توجد حسابات</div>';
+}
+function otherUser(name){
+ const keys=Object.keys(DB.users);
+ return DB.users[keys.find(k=>k!==name)]||DB.users[name];
+}
+function buildStatic(){
+ $("storeItems").innerHTML=cats.map((c,i)=>
+  '<div class="category"><div class="category-title">'+esc(c)+'</div>'+
+  '<input id="price'+i+'" class="money-input" type="text" inputmode="decimal" placeholder="السعر">'+
+  '<button class="btn full" data-act="buy" data-arg="'+i+'">شراء</button></div>'
+ ).join("");
+ const opts=allowed.map(n=>'<option value="'+n+'">'+n+' نقطة</option>').join("");
+ $("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
+ $("transferPts").innerHTML=allowed.map(n=>'<button class="point-btn'+(n===25?" active":"")+'" data-act="tpts" data-arg="'+n+'">'+n+'</button>').join("");
+}
+
+/* الإجراءات */
+const actions={
+ async login(){
+  if(busy)return;
+  const type=$("loginType").value,pin=normalizeDigits($("pin").value);
+  clearMsg("loginMsg");
+  if(!pin){msg("loginMsg","اكتب الرقم السري",true);return}
+  busy=true;$("loginBtn").disabled=true;
+  try{
+   await pull();
+   if(type==="admin"){
+    if(pin!==String(DB.mama.pin)){msg("loginMsg","الرقم السري غير صحيح",true);return}
+    const t=newToken();
+    const r=await mutate(()=>{DB.sessions[t]={role:"admin",at:Date.now()}});
+    if(r.error){msg("loginMsg",r.error,true);return}
+    token=t;store.set("family_token",t);
+   }else{
+    const u=DB.users[$("username").value];
+    if(!u){msg("loginMsg","الحساب غير موجود",true);return}
+    if(u.is_blocked){msg("loginMsg","هذا الحساب موقوف",true);return}
+    if(pin!==String(u.pin)){msg("loginMsg","الرقم السري غير صحيح",true);return}
+    const t=newToken();
+    const r=await mutate(()=>{DB.sessions[t]={role:"user",username:u.username,at:Date.now()}});
+    if(r.error){msg("loginMsg",r.error,true);return}
+    token=t;store.set("family_token",t);
+   }
+   currentTab="home";enter();
+  }finally{busy=false;$("loginBtn").disabled=false}
+ },
+ async logout(){
+  const t=token;token="";store.del("family_token");showLogin();
+  try{await mutate(()=>{delete DB.sessions[t]})}catch(e){}
+ },
+ tab(a){showTab(a);if(a==="settings")clearMsg("pinMsg")},
+ atab(a){showAdminTab(a)},
+ pts(a){selectedPoints=Number(a);render()},
+ tpts(a,b){
+  selectedTransferPts=Number(a);
+  document.querySelectorAll("#transferPts .point-btn").forEach(x=>x.classList.toggle("active",x===b));
+ },
+ prepTransfer(type){
+  transferType=type;clearMsg("transferMsg");
+  const u=curUser();if(!u)return;
+  $("transferBox").classList.remove("hidden");
+  $("transferTitle").textContent=type==="money"?"تحويل فلوس":"تحويل نقاط";
+  $("receiver").textContent="المستلم: "+otherUser(u.username).display_name;
+  $("transferPts").classList.toggle("hidden",type!=="points");
+  $("transferAmount").classList.toggle("hidden",type!=="money");
+  $("transferAmount").value="";
+ },
+ async sendTransfer(){
+  const u=curUser();if(!u||busy||!transferType)return;
+  const to=otherUser(u.username);
+  let amount;
+  if(transferType==="money"){
+   amount=toHalalas($("transferAmount").value);
+   if(!amount){msg("transferMsg","اكتب مبلغًا صحيحًا",true);return}
+  }else amount=selectedTransferPts;
+  const label=transferType==="money"?money(amount):amount+" نقطة";
+  if(!await ask("تحويل "+label+" إلى "+to.display_name+"؟"))return;
+  busy=true;opStart("جاري التحويل","يرجى الانتظار...");
+  try{
+   const r=await mutate(()=>{
+    const a=DB.users[u.username],b=DB.users[to.username];
+    if(a.is_blocked)return {error:"حسابك موقوف"};
+    const f=transferType==="money"?"balance":"points";
+    if(a[f]<amount)return {error:"الرصيد غير كافٍ"};
+    a[f]-=amount;b[f]+=amount;
+   });
+   if(r.error){opFail(r.error);msg("transferMsg",r.error,true);return}
+   opDone("تم التحويل","تم تحويل "+label+" إلى "+to.display_name);
+   $("transferAmount").value="";clearMsg("transferMsg");
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
+ },
+ async convert(){
+  const u=curUser();if(!u||busy)return;
+  const n=selectedPoints,add=n*HALALAS_PER_POINT;
+  if(!await ask("تحويل "+n+" نقطة إلى "+money(add)+"؟"))return;
+  busy=true;opStart("جاري تحويل النقاط");
+  try{
+   const r=await mutate(()=>{
+    const a=DB.users[u.username];
+    if(a.points<n)return {error:"نقاطك غير كافية"};
+    a.points-=n;a.balance+=add;
+   });
+   if(r.error){opFail(r.error);msg("convertMsg",r.error,true);return}
+   clearMsg("convertMsg");
+   opDone("تم التحويل","أُضيف "+money(add)+" إلى رصيدك");
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
+ },
+ async buy(i){
+  const u=curUser();if(!u||busy)return;
+  const price=toHalalas($("price"+i).value);
+  if(!price){toast("اكتب سعرًا صحيحًا",true);return}
+  if(!await ask("شراء من «"+cats[i]+"» بمبلغ "+money(price)+"؟"))return;
+  busy=true;opStart("جاري الشراء");
+  try{
+   const r=await mutate(()=>{
+    const a=DB.users[u.username];
+    if(a.balance<price)return {error:"رصيدك غير كافٍ"};
+    a.balance-=price;
+   });
+   if(r.error){opFail(r.error);return}
+   $("price"+i).value="";
+   opDone("تمت العملية","تم خصم "+money(price)+" من رصيدك");
+  }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
+  finally{busy=false}
+ },
+ async changePin(){
+  const u=curUser();if(!u)return;
+  const o=normalizeDigits($("oldPin").value),n=normalizeDigits($("newPin").value);
+  if(o!==String(u.pin)){msg("pinMsg","الرقم الحالي غير صحيح",true);return}
+  if(!/^\d{4,8}$/.test(n)){msg("pinMsg","الرقم الجديد من 4 إلى 8 أرقام",true);return}
+  await mutate(()=>{DB.users[u.username].pin=n});
+  $("oldPin").value=$("newPin").value="";
+  msg("pinMsg","تم تغيير الرقم السري");
+ },
+ notificationSettings(){window.familyBankShowNotificationPrompt&&window.familyBankShowNotificationPrompt()},
+ async admin(arg){
+  const [field,op,el]=arg.split("|");
+  const target=$("target").value;
+  let amount;
+  if(field==="points")amount=Number($(el).value);
+  else{amount=toHalalas($(el).value);if(!amount){msg("adminMsg","اكتب مبلغًا صحيحًا",true);return}}
+  const label=field==="points"?amount+" نقطة":money(amount);
+  const name=DB.users[target].display_name;
+  if(!await ask((op==="add"?"زيادة ":"خصم ")+label+(op==="add"?" إلى ":" من ")+name+"؟"))return;
+  const r=await mutate(()=>{
+   const u=DB.users[target];
+   if(op==="subtract"&&u[field]<amount)return {error:"المبلغ أكبر من المتوفر"};
+   u[field]+=op==="add"?amount:-amount;
+  });
+  if(r.error){msg("adminMsg",r.error,true);return}
+  if(field==="balance")$(el).value="";
+  msg("adminMsg","تمت العملية على حساب "+name);
+ },
+ async block(name){
+  const u=DB.users[name];if(!u)return;
+  if(!await ask((u.is_blocked?"تفعيل":"إيقاف")+" حساب "+u.display_name+"؟"))return;
+  await mutate(()=>{
+   const x=DB.users[name];x.is_blocked=!x.is_blocked;
+   if(x.is_blocked)Object.keys(DB.sessions).forEach(t=>{if(DB.sessions[t].username===name)delete DB.sessions[t]});
+  });
+ },
+ async adminPin(){
+  const o=normalizeDigits($("adminOldPin").value),n=normalizeDigits($("adminNewPin").value);
+  if(o!==String(DB.mama.pin)){msg("adminPinMsg","الرقم الحالي غير صحيح",true);return}
+  if(!/^\d{4,8}$/.test(n)){msg("adminPinMsg","الرقم الجديد من 4 إلى 8 أرقام",true);return}
+  await mutate(()=>{DB.mama.pin=n});
+  $("adminOldPin").value=$("adminNewPin").value="";
+  msg("adminPinMsg","تم حفظ الرقم السري");
+ },
+ async setUserPin(){
+  const name=$("pinTarget").value,n=normalizeDigits($("userNewPin").value);
+  if(!/^\d{4,8}$/.test(n)){msg("userPinMsg","الرقم الجديد من 4 إلى 8 أرقام",true);return}
+  await mutate(()=>{
+   DB.users[name].pin=n;
+   Object.keys(DB.sessions).forEach(t=>{if(DB.sessions[t].username===name)delete DB.sessions[t]});
+  });
+  $("userNewPin").value="";
+  msg("userPinMsg","تم تغيير الرقم السري وإخراج الحساب من الأجهزة");
+ },
+ closeOp(){opClose()}
+};
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const f=actions[b.dataset.act];
+ if(f)Promise.resolve(f(b.dataset.arg,b)).catch(err=>{console.error(err);toast("حدث خطأ غير متوقع",true)});
+});
+$("loginType").addEventListener("change",()=>$("userBox").classList.toggle("hidden",$("loginType").value==="admin"));
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")actions.login()});
+
+/* مزامنة لحظية */
+function refreshFromRemote(){
+ pull().then(()=>{if(session())enter();else if(token){token="";store.del("family_token");showLogin()}});
+}
+if(bc)bc.onmessage=()=>{
+ try{const r=store.get(DB_KEY);if(r)DB=JSON.parse(r)}catch(e){}
+ if(session())enter();
+};
+window.addEventListener("online",refreshFromRemote);
+window.addEventListener("offline",()=>setLive("err","غير متصل"));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFromRemote()});
+
+async function start(){
+ dbInit();buildStatic();
+ if(!sb)setLive("err","محلي فقط — لا يتزامن مع الأجهزة الأخرى");
+ else{
+  await pull();
+  try{
+   sb.channel("bank-sync")
+    .on("postgres_changes",{event:"*",schema:"public",table:"bank"},()=>{if(!selfOp)refreshFromRemote()})
+    .subscribe(st=>{if(st==="SUBSCRIBED")setLive("ok","متصل لحظيًا")});
+  }catch(e){}
+  setInterval(()=>{if(!document.hidden&&!busy)refreshFromRemote()},20000);
+ }
+ if(session())enter();else showLogin();
+}
+start();
+})();
+</script>
+</body>
+</html>
