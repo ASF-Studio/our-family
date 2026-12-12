@@ -115,6 +115,11 @@ header{position:relative;z-index:50;padding-top:calc(10px + env(safe-area-inset-
 
 
 html,body{overscroll-behavior-y:none}
+.hitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hitem:last-child{border-bottom:0}
+.hitem small{display:block;color:var(--mut);font-size:12px}
+.hamt{font-weight:bold;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.hamt.pos{color:var(--g)}.hamt.neg{color:var(--red)}
 </style>
 </head>
 <body>
@@ -295,14 +300,19 @@ html,body{overscroll-behavior-y:none}
   <button class="btn" data-act="changePin">حفظ</button>
   <div id="pinMsg"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-  <h3>الإشعارات</h3>
-  <p class="muted">فعّلها ليوصلك إشعار على جوالك حتى لو التطبيق مقفل.</p>
-  <button class="light full" data-act="enablePush" data-arg="pushMsg">🔔 تفعيل الإشعارات على هذا الجهاز</button>
-  <div id="pushMsg"></div>
+  <h3>سجل العمليات</h3>
+  <p class="muted">شاهد كل تحويلاتك ومشترياتك وتحويل نقاطك.</p>
+  <button class="light full" data-act="tab" data-arg="history">عرض السجل</button>
   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
   <h3>تسجيل الخروج</h3>
   <p class="muted">ستحتاج كتابة رقمك السري للتأكيد.</p>
   <button class="danger full" data-act="logout">تسجيل الخروج</button>
+ </div>
+
+ <div id="history" class="panel hidden">
+  <button class="back" data-act="tab" data-arg="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> الإعدادات</button>
+  <h2>سجل العمليات</h2>
+  <div id="historyList"></div>
  </div>
 
  <div id="admin" class="hidden">
@@ -368,13 +378,18 @@ html,body{overscroll-behavior-y:none}
    <p class="muted">نزّل ملفًا فيه كل الأرصدة والنقاط، واحتفظ فيه في مكان آمن.</p>
    <button class="light full" data-act="backup">تنزيل نسخة احتياطية</button>
    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-   <h3>الإشعارات</h3>
-   <button class="light full" data-act="enablePush" data-arg="adminPushMsg">🔔 تفعيل الإشعارات على هذا الجهاز</button>
-   <div id="adminPushMsg"></div>
+   <h3>سجل العمليات</h3>
+   <p class="muted">كل عمليات العائلة: تحويل ومشتريات وزيادة وخصم.</p>
+   <button class="light full" data-act="atab" data-arg="history">عرض السجل</button>
    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
    <h3>تسجيل الخروج</h3>
    <p class="muted">ستحتاج كتابة رقمك السري للتأكيد.</p>
    <button class="danger full" data-act="logout">تسجيل الخروج</button>
+  </section>
+  <section id="admin-history" class="panel hidden">
+   <button class="back" data-act="atab" data-arg="settingsPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> الإعدادات</button>
+   <h2>سجل العمليات</h2>
+   <div id="adminHistoryList"></div>
   </section>
  </div>
 
@@ -538,6 +553,34 @@ async function mutate(fn){
  return r||{ok:true};
 }
 
+/* سجل العمليات */
+function logAdd(e){e.t=Date.now();DB.log=DB.log||[];DB.log.unshift(e);if(DB.log.length>400)DB.log.length=400}
+function fmtT(t){try{return new Date(t).toLocaleString("ar-SA-u-ca-gregory-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+function nm(k){return k==="mama"?"ماما":((DB.users[k]||{}).display_name||k)}
+function histItem(e,me){
+ let text,amt,pos=null;
+ const who=me?"":nm(e.u)+": ";
+ if(e.k==="transfer"){
+  const v=e.type==="points"?e.amount+" نقطة":money(e.amount);
+  if(me&&e.from===me){text="حوّلت إلى "+nm(e.to);amt="-"+v;pos=false}
+  else if(me&&e.to===me){text="استلمت من "+nm(e.from);amt="+"+v;pos=true}
+  else{text=nm(e.from)+" حوّل إلى "+nm(e.to);amt=v}
+ }else if(e.k==="convert"){text=who+"تحويل "+e.pts+" نقطة إلى رصيد";amt="+"+money(e.amount);pos=true}
+ else if(e.k==="buy"){text=who+"شراء من «"+e.cat+"»";amt="-"+money(e.amount);pos=false}
+ else if(e.k==="admin"){
+  const add=e.op==="add",val=e.field==="points"?e.amount+" نقطة":money(e.amount);
+  text=who+(add?"زيادة من ماما":"خصم من ماما");amt=(add?"+":"-")+val;pos=add;
+ }else return "";
+ return '<div class="hitem"><div><b>'+esc(text)+'</b><small>'+esc(fmtT(e.t))+'</small></div><span class="hamt '+(pos===true?"pos":pos===false?"neg":"")+'">'+esc(amt)+'</span></div>';
+}
+function renderHistory(){
+ const s=session();if(!s)return;
+ const all=DB.log||[],empty='<div class="muted">لا توجد عمليات مسجلة بعد</div>';
+ if(s.role==="admin"){const el=$("adminHistoryList");if(el)el.innerHTML=all.length?all.map(e=>histItem(e,null)).join(""):empty;return}
+ const me=s.username,mine=all.filter(e=>e.u===me||e.from===me||e.to===me);
+ $("historyList").innerHTML=mine.length?mine.map(e=>histItem(e,me)).join(""):empty;
+}
+
 /* الجلسات */
 function session(){return token&&DB.sessions&&DB.sessions[token]||null}
 function curUser(){const s=session();return s&&s.role==="user"?DB.users[s.username]:null}
@@ -564,18 +607,18 @@ function enter(){
  $("login").classList.add("hidden");$("app").classList.remove("hidden");
  const adm=s.role==="admin";
  $("admin").classList.toggle("hidden",!adm);
- ["home","transfer","convert","store","settings"].forEach(x=>$(x).classList.add("hidden"));
+ ["home","transfer","convert","store","settings","history"].forEach(x=>$(x).classList.add("hidden"));
  if(adm)showAdminTab(currentAdminTab);else showTab(currentTab);
  render();
  maybePushPrompt();
 }
 function showTab(name){
  currentTab=name;
- ["home","transfer","convert","store","settings"].forEach(x=>$(x).classList.toggle("hidden",x!==name));
+ ["home","transfer","convert","store","settings","history"].forEach(x=>$(x).classList.toggle("hidden",x!==name));
 }
 function showAdminTab(name){
  currentAdminTab=name;
- ["home","balances","accountsPanel","settingsPanel"].forEach(x=>$("admin-"+x).classList.toggle("hidden",x!==name));
+ ["home","balances","accountsPanel","settingsPanel","history"].forEach(x=>$("admin-"+x).classList.toggle("hidden",x!==name));
 }
 function heroSet(sub,name,label,bal,pts,chip){
  $("heroSub").textContent=sub;$("name").textContent=name;$("heroBalLabel").textContent=label;
@@ -595,7 +638,7 @@ function render(){
   const us=Object.values(DB.users);
   heroSet("مرحبًا","ماما","إجمالي أرصدة العائلة",
    us.reduce((a,u)=>a+Number(u.balance||0),0),us.reduce((a,u)=>a+Number(u.points||0),0),"مسؤولة");
-  renderAccounts();return;
+  renderAccounts();renderHistory();return;
  }
  const u=DB.users[s.username];if(!u)return;
  heroSet("أهلاً بك",u.display_name,"الرصيد المتاح",u.balance,u.points,"حساب شخصي");
@@ -603,6 +646,7 @@ function render(){
  $("convertValue").textContent=money(pointsValue(selectedPoints));
  document.querySelectorAll("#pointButtons .point-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.arg)===selectedPoints));
  if(transferType)$("receiver").textContent="المستلم: "+otherUser(u.username).display_name;
+ renderHistory();
 }
 function renderAccounts(){
  const list=Object.values(DB.users);
@@ -797,7 +841,7 @@ const actions={
     if(a.is_blocked)return {error:"حسابك موقوف"};
     const f=transferType==="money"?"balance":"points";
     if(a[f]<amount)return {error:"الرصيد غير كافٍ"};
-    a[f]-=amount;b[f]+=amount;
+    a[f]-=amount;b[f]+=amount;logAdd({k:"transfer",from:a.username,to:b.username,type:transferType,amount});
    });
    if(r.error){opFail(r.error);msg("transferMsg",r.error,true);return}
    opDone("تم التحويل","تم تحويل "+label+" إلى "+to.display_name);
@@ -814,7 +858,7 @@ const actions={
    const r=await mutate(()=>{
     const a=DB.users[u.username];
     if(a.points<n)return {error:"نقاطك غير كافية"};
-    a.points-=n;a.balance+=add;
+    a.points-=n;a.balance+=add;logAdd({k:"convert",u:a.username,pts:n,amount:add});
    });
    if(r.error){opFail(r.error);msg("convertMsg",r.error,true);return}
    clearMsg("convertMsg");
@@ -832,7 +876,7 @@ const actions={
    const r=await mutate(()=>{
     const a=DB.users[u.username];
     if(a.balance<price)return {error:"رصيدك غير كافٍ"};
-    a.balance-=price;
+    a.balance-=price;logAdd({k:"buy",u:a.username,cat:cats[i],amount:price});
    });
    if(r.error){opFail(r.error);return}
    $("price"+i).value="";
@@ -864,7 +908,7 @@ const actions={
    const r=await mutate(()=>{
     const u=DB.users[target];
     if(op==="subtract"&&u[field]<amount)return {error:"المبلغ أكبر من المتوفر"};
-    u[field]+=op==="add"?amount:-amount;
+    u[field]+=op==="add"?amount:-amount;logAdd({k:"admin",u:target,field,op,amount});
    });
    if(r.error){opFail(r.error);msg("adminMsg",r.error,true);return}
    if(field==="balance")$(el).value="";
