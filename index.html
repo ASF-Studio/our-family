@@ -99,10 +99,9 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#0f4f3
 @media(max-width:640px){.grid,.store-grid{grid-template-columns:1fr}.hero-balance{font-size:34px}.live{max-width:40%}}
 
 /* ===== تعديلات: شريط ثابت + خلفية متحركة + شعار ===== */
-html,body{height:100%;overflow:hidden}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding-bottom:0;position:relative}
-header{position:relative;top:auto;flex:none;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px;box-shadow:0 2px 12px rgba(15,79,51,.3)}
-#scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:relative;z-index:1;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body{position:relative}
+header{position:relative;z-index:50;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px;box-shadow:0 2px 12px rgba(15,79,51,.3)}
+#scroller{position:relative;z-index:1;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .logo{font-size:19px}
 .logo-svg{width:34px;height:34px;border-radius:9px}
 .logout{font-size:12px;font-weight:600;padding:5px 12px;border-radius:8px}
@@ -114,6 +113,8 @@ header{position:relative;top:auto;flex:none;padding-top:calc(10px + env(safe-are
 .fx-d{position:absolute;bottom:-70px;opacity:0;animation:floatUp linear infinite;will-change:transform}
 @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.5}85%{opacity:.5}100%{transform:translateY(-118vh) rotate(90deg);opacity:0}}
 
+
+html,body{overscroll-behavior-y:none}
 </style>
 </head>
 <body>
@@ -190,7 +191,6 @@ header{position:relative;top:auto;flex:none;padding-top:calc(10px + env(safe-are
   بنك العائلة
  </div>
  <span id="live" class="live" data-s="work"><i></i><b>جاري الاتصال...</b></span>
- <button id="logoutBtn" class="logout hidden" data-act="logout">خروج</button>
 </header>
 
 <div id="scroller">
@@ -299,6 +299,10 @@ header{position:relative;top:auto;flex:none;padding-top:calc(10px + env(safe-are
   <p class="muted">فعّلها ليوصلك إشعار على جوالك حتى لو التطبيق مقفل.</p>
   <button class="light full" data-act="enablePush" data-arg="pushMsg">🔔 تفعيل الإشعارات على هذا الجهاز</button>
   <div id="pushMsg"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3>تسجيل الخروج</h3>
+  <p class="muted">ستحتاج كتابة رقمك السري للتأكيد.</p>
+  <button class="danger full" data-act="logout">تسجيل الخروج</button>
  </div>
 
  <div id="admin" class="hidden">
@@ -367,6 +371,10 @@ header{position:relative;top:auto;flex:none;padding-top:calc(10px + env(safe-are
    <h3>الإشعارات</h3>
    <button class="light full" data-act="enablePush" data-arg="adminPushMsg">🔔 تفعيل الإشعارات على هذا الجهاز</button>
    <div id="adminPushMsg"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+   <h3>تسجيل الخروج</h3>
+   <p class="muted">ستحتاج كتابة رقمك السري للتأكيد.</p>
+   <button class="danger full" data-act="logout">تسجيل الخروج</button>
   </section>
  </div>
 
@@ -542,7 +550,7 @@ function newToken(){
 /* العرض */
 function showLogin(){
  $("login").classList.remove("hidden");$("app").classList.add("hidden");
- $("logoutBtn").classList.add("hidden");$("pin").value="";
+ $("pin").value="";
  transferType="";$("transferBox").classList.add("hidden");clearMsg("transferMsg");
  document.querySelectorAll("#transferTypeBtns button").forEach(b=>{b.classList.remove("btn");b.classList.add("light")});
 }
@@ -553,7 +561,7 @@ function enter(){
   const u=DB.users[s.username];
   if(!u||u.is_blocked){token="";store.del("family_token");showLogin();return}
  }
- $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");
  const adm=s.role==="admin";
  $("admin").classList.toggle("hidden",!adm);
  ["home","transfer","convert","store","settings"].forEach(x=>$(x).classList.add("hidden"));
@@ -751,8 +759,8 @@ const actions={
   store.del(DB_KEY);store.del("family_token");
   location.reload();
  },
- tab(a){showTab(a);$("scroller").scrollTop=0;if(a==="settings")clearMsg("pinMsg")},
- atab(a){showAdminTab(a);$("scroller").scrollTop=0},
+ tab(a){showTab(a);window.scrollTo(0,0);if(a==="settings")clearMsg("pinMsg")},
+ atab(a){showAdminTab(a);window.scrollTo(0,0)},
  pts(a){selectedPoints=Number(a);render()},
  tpts(a,b){
   selectedTransferPts=Number(a);
@@ -994,6 +1002,13 @@ async function boot(){
  silentPush();
  if(session())enter();else showLogin();
 }
+/* منع السحب لتحديث الصفحة عند أعلى الصفحة */
+let touchY=0;
+document.addEventListener("touchstart",e=>{touchY=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchmove",e=>{
+ const top=window.scrollY||document.documentElement.scrollTop||0;
+ if(top<=0&&e.touches[0].clientY>touchY&&e.cancelable)e.preventDefault();
+},{passive:false});
 start();
 })();
 </script>
