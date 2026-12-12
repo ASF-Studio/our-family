@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>بنك العائلة</title>
 <meta name="theme-color" content="#176b45">
 <link rel="manifest" href="./manifest.json">
@@ -16,10 +16,11 @@
 <style>
 :root{--g:#176b45;--g2:#0f4f33;--card:#fff;--line:#e2eae5;--ink:#1d2822;--mut:#6f7c74;--soft:#e9f4ed;--red:#c83f45;--redbg:#fff0f0;--r:16px;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:linear-gradient(160deg,#eaf5ee,#f6f9f7 45%,#e6f1f6) fixed;color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);padding:12px 5%;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .logo{font-size:21px;font-weight:800;color:var(--g);display:flex;align-items:center;gap:10px;white-space:nowrap}
-.logo svg{width:36px;height:36px}
+.logo img{width:36px;height:36px;border-radius:22%}
 .wrap{max-width:860px;margin:20px auto;padding:0 14px}
 .panel{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
 h2{font-size:20px;margin:0 0 16px}
@@ -27,7 +28,7 @@ h3{font-size:16px;margin:0 0 10px}
 label{font-size:14px;color:var(--mut)}
 .muted{font-size:13px;color:var(--mut)}
 input,select,button{font:inherit}
-input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;margin:7px 0 12px;background:#fff;color:var(--ink)}
+input,select{font-size:16px;width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;margin:7px 0 12px;background:#fff;color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:3px solid #176b4533;border-color:var(--g)}
 button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -86,13 +87,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <body>
 
 <div id="splash" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:20000;background:linear-gradient(160deg,#eaf5ee,#f6f9f7 45%,#e6f1f6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s">
- <svg viewBox="0 0 512 512" width="92" height="92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect width="512" height="512" rx="112" fill="#176b45"/>
-  <path d="M90 210L256 105l166 105v24H90z" fill="#fff"/>
-  <path d="M112 245h288v155H112z" fill="#fff"/>
-  <path d="M88 410h336v30H88z" fill="#d8f2e2"/>
-  <g fill="#176b45"><rect x="145" y="260" width="48" height="110" rx="8"/><rect x="232" y="260" width="48" height="110" rx="8"/><rect x="319" y="260" width="48" height="110" rx="8"/></g>
- </svg>
+ <img data-icon alt="" width="92" height="92" style="border-radius:22%;box-shadow:0 6px 16px #176b4533">
  <div style="font-size:24px;font-weight:800;color:#176b45">بنك العائلة</div>
  <div class="loader" style="margin:0"></div>
  <div class="muted">جاري تحميل بياناتك...</div>
@@ -133,13 +128,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <header>
  <div class="logo">
-  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شعار بنك العائلة">
-   <rect width="512" height="512" rx="112" fill="#176b45"/>
-   <path d="M90 210L256 105l166 105v24H90z" fill="#fff"/>
-   <path d="M112 245h288v155H112z" fill="#fff"/>
-   <path d="M88 410h336v30H88z" fill="#d8f2e2"/>
-   <g fill="#176b45"><rect x="145" y="260" width="48" height="110" rx="8"/><rect x="232" y="260" width="48" height="110" rx="8"/><rect x="319" y="260" width="48" height="110" rx="8"/></g>
-  </svg>
+  <img data-icon alt="شعار بنك العائلة">
   بنك العائلة
  </div>
  <span id="live" class="live" data-s="work"><i></i><b>جاري الاتصال...</b></span>
@@ -228,9 +217,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <input id="newPin" type="password" autocomplete="new-password" placeholder="الرقم الجديد">
   <button class="btn" data-act="changePin">حفظ</button>
   <div id="pinMsg"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <h3>الإشعارات</h3>
+  <p class="muted">فعّلها ليوصلك إشعار على جوالك حتى لو التطبيق مقفل.</p>
+  <button class="light full" data-act="enablePush" data-arg="pushMsg">🔔 تفعيل الإشعارات على هذا الجهاز</button>
+  <div id="pushMsg"></div>
  </div>
 
- <div id="admin" class="hidden">
+  <div id="admin" class="hidden">
   <h2>إدارة ماما</h2>
   <div class="tabs" id="adminTabs">
    <button class="tab active" data-act="atab" data-arg="balances">إدارة الأرصدة</button>
@@ -287,6 +281,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <h3>نسخة احتياطية</h3>
    <p class="muted">نزّل ملفًا فيه كل الأرصدة والنقاط، واحتفظ فيه في مكان آمن.</p>
    <button class="light full" data-act="backup">تنزيل نسخة احتياطية</button>
+   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+   <h3>الإشعارات</h3>
+   <button class="light full" data-act="enablePush" data-arg="adminPushMsg">🔔 تفعيل الإشعارات على هذا الجهاز</button>
+   <div id="adminPushMsg"></div>
   </section>
  </div>
 </div>
@@ -323,6 +321,10 @@ const allowed=[25,50,75,100,150,200,250,500,1000];
 const HALALAS_PER_POINT=0.5; /* 1000 نقطة = 5 ر.س (500 هللة) — كل نقطة نصف هللة */
 const pointsValue=n=>Math.round(n*HALALAS_PER_POINT); /* بالهللات، مقرّب لأقرب هللة */
 const $=id=>document.getElementById(id);
+const iconSrc=(document.querySelector('link[rel="apple-touch-icon"]')||{}).href||"";
+document.querySelectorAll("img[data-icon]").forEach(i=>{i.src=iconSrc});
+/* منع التكبير */
+["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 
 const SB_URL="https://cursiwpgzaisednzpjsi.supabase.co";
 const SB_KEY="sb_publishable_hZ653h1LL_jnaHMLRw1-ng_vsSyQs57";
@@ -524,6 +526,38 @@ function buildStatic(){
  $("addPoints").innerHTML=opts;$("removePoints").innerHTML=opts;
  $("pointButtons").innerHTML=allowed.map(n=>'<button class="point-btn'+(n===25?" active":"")+'" data-act="pts" data-arg="'+n+'">'+n+'</button>').join("");
  $("transferPts").innerHTML=allowed.map(n=>'<button class="point-btn'+(n===25?" active":"")+'" data-act="tpts" data-arg="'+n+'">'+n+'</button>').join("");
+}
+
+/* الإشعارات الحقيقية (Web Push) */
+const VAPID_PUBLIC="PASTE_VAPID_PUBLIC_KEY_HERE"; /* ← الصق المفتاح العام هنا */
+function b64ToU8(s){
+ const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));
+ return Uint8Array.from(b,c=>c.charCodeAt(0));
+}
+async function subscribePush(interactive,out){
+ const say=(t,e)=>{if(interactive&&out)msg(out,t,e)};
+ try{
+  if(VAPID_PUBLIC.startsWith("PASTE")){say("لم يُضبط مفتاح الإشعارات داخل الملف بعد",true);return false}
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  if(isIOS&&!standalone){say("على الآيفون: أضف التطبيق إلى الشاشة الرئيسية وافتحه من الأيقونة، ثم فعّل الإشعارات",true);return false}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){say("هذا المتصفح لا يدعم الإشعارات",true);return false}
+  if(!sb){say("لا يوجد اتصال بقاعدة البيانات",true);return false}
+  let perm=Notification.permission;
+  if(perm==="default"){if(!interactive)return false;perm=await Notification.requestPermission()}
+  if(perm!=="granted"){say("الإذن مرفوض. فعّله من إعدادات الجوال ← الإشعارات ← بنك العائلة",true);return false}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC)});
+  const j=sub.toJSON();
+  const {error}=await sb.from("push_subscriptions").insert({endpoint:j.endpoint,subscription:j});
+  if(error&&error.code!=="23505")throw error;
+  say("تم تفعيل الإشعارات على هذا الجهاز ✓");
+  return true;
+ }catch(e){console.error("push:",e);say("تعذر التفعيل: "+errText(e),true);return false}
+}
+function silentPush(){
+ if("Notification" in window&&Notification.permission==="granted")subscribePush(false);
 }
 
 /* الإجراءات */
@@ -734,6 +768,7 @@ const actions={
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   toast("تم تنزيل النسخة الاحتياطية");
  },
+ enablePush(out){return subscribePush(true,out)},
  closeOp(){opClose()}
 };
 
@@ -783,6 +818,7 @@ async function boot(){
   }catch(e){}
   setInterval(()=>{if(!document.hidden&&!busy)refreshFromRemote()},20000);
  }
+ silentPush();
  if(session())enter();else showLogin();
 }
 start();
