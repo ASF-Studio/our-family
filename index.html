@@ -133,15 +133,16 @@ html,body{overscroll-behavior-y:none}
  <div class="muted">جاري تحميل بياناتك...</div>
 </div>
 
-<div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true">
+<div id="installOverlay" class="ov hidden" role="dialog" aria-modal="true" style="z-index:30000">
  <div class="card">
+  <svg width="64" height="64" viewBox="0 0 1024 1024" aria-hidden="true" style="border-radius:22%;margin:0 auto 12px;display:block;box-shadow:0 6px 16px #176b4533"><use href="#logo"/></svg>
   <h3>هل تريد تثبيت التطبيق؟</h3>
   <p>ثبّت بنك العائلة على جوالك للوصول إليه من الشاشة الرئيسية.</p>
+  <div id="installSteps" class="notice hidden" style="text-align:right;line-height:1.9"></div>
   <div class="row">
    <button id="installNow" class="btn">تثبيت</button>
    <button id="installLater" class="light">لاحقًا</button>
   </div>
-  <div id="installHelp" class="notice hidden"></div>
  </div>
 </div>
 
@@ -219,6 +220,7 @@ html,body{overscroll-behavior-y:none}
  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرقم السري">
  <button id="loginBtn" class="btn full" data-act="login">دخول</button>
  <div id="loginMsg"></div>
+ <button id="installBtn" class="light full" style="margin-top:12px">📲 تثبيت التطبيق على الجوال</button>
  <button class="linkbtn" data-act="resetLocal">الدخول فيه مشكلة؟ امسح البيانات المحفوظة على هذا الجهاز</button>
 </div>
 
@@ -401,23 +403,78 @@ html,body{overscroll-behavior-y:none}
 <div id="toast" class="hidden"></div>
 
 <script>
-/* نافذة تثبيت التطبيق على الآيفون */
+/* نافذة تثبيت التطبيق: تظهر من أول فتح الموقع (قبل تسجيل الدخول) */
 (()=>{
 "use strict";
-const KEY="family_bank_install_prompt_seen",WEEK=604800000;
 const ov=document.getElementById("installOverlay");
-const isIPhone=/iPhone|iPod/i.test(navigator.userAgent);
+const steps=document.getElementById("installSteps");
+const nowBtn=document.getElementById("installNow");
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(ua);
 const installed=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-const seen=()=>{try{const t=Number(localStorage.getItem(KEY));return t&&Date.now()-t<WEEK}catch(e){return false}};
-document.getElementById("installLater").onclick=()=>{try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}ov.classList.add("hidden")};
-document.getElementById("installNow").onclick=()=>{
- const h=document.getElementById("installHelp");
- h.textContent="اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وبعدها «إضافة».";
- h.classList.remove("hidden");
+const dismissed=()=>{try{return sessionStorage.getItem("fb_install_later")==="1"}catch(e){return false}};
+let deferred=null;
+
+function show(){
+ if(installed()||dismissed())return;
+ ov.classList.remove("hidden");
+}
+function hide(){ov.classList.add("hidden")}
+window.__installVisible=()=>!ov.classList.contains("hidden");
+
+/* أندرويد / كروم: النافذة الأصلية */
+addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ deferred=e;
+ show();
+});
+addEventListener("appinstalled",hide);
+
+document.getElementById("installLater").onclick=()=>{
+ try{sessionStorage.setItem("fb_install_later","1")}catch(e){}
+ hide();
 };
-if(isIPhone&&!installed()&&!seen())setTimeout(()=>ov.classList.remove("hidden"),900);
+
+nowBtn.onclick=async()=>{
+ if(deferred){
+  deferred.prompt();
+  try{await deferred.userChoice}catch(e){}
+  deferred=null;
+  hide();
+  return;
+ }
+ if(isIOS){
+  steps.innerHTML="١) اختر <b>«إضافة إلى الشاشة الرئيسية»</b> من القائمة.<br>٢) اضغط <b>«إضافة»</b> أعلى الشاشة.";
+  steps.classList.remove("hidden");
+  nowBtn.textContent="افتح قائمة المشاركة";
+  if(navigator.share){
+   try{await navigator.share({title:"بنك العائلة",url:location.href})}catch(e){}
+  }else{
+   steps.innerHTML="اضغط زر المشاركة <b>⬆︎</b> في Safari، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>، ثم <b>«إضافة»</b>.";
+  }
+  return;
+ }
+ /* أندرويد بدون نافذة جاهزة: خطوات يدوية */
+ steps.innerHTML=isAndroid?"اضغط قائمة المتصفح <b>⋮</b> أعلى الشاشة، ثم اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.":"اضغط أيقونة التثبيت في شريط العنوان، أو قائمة المتصفح ثم <b>«تثبيت بنك العائلة»</b>.";
+ steps.classList.remove("hidden");
+};
+
+/* زر التثبيت في صفحة الدخول: يفتح النافذة دائمًا */
+const ib=document.getElementById("installBtn");
+if(installed())ib.classList.add("hidden");
+ib.onclick=()=>{
+ try{sessionStorage.removeItem("fb_install_later")}catch(e){}
+ steps.classList.add("hidden");
+ ov.classList.remove("hidden");
+};
+addEventListener("appinstalled",()=>ib.classList.add("hidden"));
+
+/* نعرض النافذة تلقائيًا بعد فتح الموقع (أي جهاز غير مثبّت) */
+setTimeout(show,1200);
+
 if("serviceWorker" in navigator&&location.protocol==="https:")
- addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+ addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").then(r=>r.update()).catch(()=>{}));
 })();
 </script>
 
@@ -597,6 +654,7 @@ function showLogin(){
  transferType="";$("transferBox").classList.add("hidden");clearMsg("transferMsg");
  document.querySelectorAll("#transferTypeBtns button").forEach(b=>{b.classList.remove("btn");b.classList.add("light")});
 }
+let deepDone=false; /* روابط مختصرة: #transfer #convert #store #settings */
 function enter(){
  const s=session();
  if(!s){showLogin();return}
@@ -608,6 +666,14 @@ function enter(){
  const adm=s.role==="admin";
  $("admin").classList.toggle("hidden",!adm);
  ["home","transfer","convert","store","settings","history"].forEach(x=>$(x).classList.add("hidden"));
+ if(!deepDone){
+  deepDone=true;
+  const h=(location.hash||"").replace("#","");
+  if(adm){
+   const m={balances:"balances",accounts:"accountsPanel",settings:"settingsPanel"};
+   if(m[h])currentAdminTab=m[h];
+  }else if(["transfer","convert","store","settings"].includes(h))currentTab=h;
+ }
  if(adm)showAdminTab(currentAdminTab);else showTab(currentTab);
  render();
  maybePushPrompt();
@@ -650,9 +716,7 @@ function render(){
 }
 function renderAccounts(){
  const list=Object.values(DB.users);
- const mamaCard='<div class="account"><p><b>ماما</b><span class="badge">مسؤولة</span></p>'+
-  '<p class="muted">حساب الإدارة — تتحكم في كل الحسابات</p></div>';
- $("accounts").innerHTML=mamaCard+list.map(u=>
+ $("accounts").innerHTML=list.map(u=>
   '<div class="account"><p><b>'+esc(u.display_name)+'</b>'+
   '<span class="badge '+(u.is_blocked?"off":"")+'">'+(u.is_blocked?"موقوف":"نشط")+'</span></p>'+
   '<p>الرصيد: <b>'+money(u.balance)+'</b></p><p>النقاط: <b>'+u.points+'</b></p>'+
@@ -707,6 +771,7 @@ function silentPush(){
 let pushAsked=false;
 function maybePushPrompt(){
  if(pushAsked||VAPID_PUBLIC.startsWith("PASTE"))return;
+ if(window.__installVisible&&window.__installVisible()){setTimeout(maybePushPrompt,1500);return}
  pushAsked=true;
  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
  const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
