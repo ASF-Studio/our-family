@@ -1147,7 +1147,7 @@ const actions={
   }catch(e){bad("قاعدة البيانات: "+errText(e)+" — تأكد من تشغيل setup.sql");return}
   const r=await sendPush([{to:me,title:"إشعار تجريبي ✓",body:"لو وصلك هذا الإشعار فكل شي شغال."}],true);
   if(r.error){bad("الدالة notify: "+r.error);return}
-  if(!r.sent){bad("الدالة اشتغلت لكن الإرسال فشل — راجع مفاتيح VAPID في Secrets");return}
+  if(!r.sent){bad("الدالة اشتغلت لكن الإرسال فشل"+(r.found===0?" (ما لقت جهاز باسم حسابك)":"")+(r.errors&&r.errors[0]?" — "+r.errors[0]:""));return}
   ok("أُرسل إشعار تجريبي، لازم يوصلك الحين");
  },
  async pushPromptYes(){
