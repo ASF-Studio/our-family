@@ -756,9 +756,11 @@ async function subscribePush(interactive,out){
   const reg=await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC)});
+  const s=session();
+  if(!s){say("سجّل الدخول أولًا",true);return false}
   const j=sub.toJSON();
-  const {error}=await sb.from("push_subscriptions").insert({endpoint:j.endpoint,subscription:j});
-  if(error&&error.code!=="23505")throw error;
+  const {error}=await sb.from("push_subscriptions").upsert({endpoint:j.endpoint,subscription:j,username:s.role==="admin"?"mama":s.username},{onConflict:"endpoint"});
+  if(error)throw error;
   say("تم تفعيل الإشعارات على هذا الجهاز ✓");
   return true;
  }catch(e){console.error("push:",e);say("تعذر التفعيل: "+errText(e),true);return false}
@@ -810,6 +812,45 @@ if("serviceWorker" in navigator)
   if(e.data&&e.data.type==="push"){chime();toast("📢 "+(e.data.body||"إشعار جديد"))}
  });
 
+/* إرسال إشعارات عبر Edge Function اسمها notify */
+function sendPush(messages){
+ if(!sb||!messages.length)return;
+ try{sb.functions.invoke("notify",{body:{messages}}).catch(e=>console.error("notify:",e))}catch(e){}
+}
+/* إشعار بنكي للمرسل والمستلم فقط */
+function notifyTransfer(from,to,label,type){
+ const f=DB.users[from.username],t=DB.users[to.username];
+ const bal=(x)=>type==="money"?"رصيدك الحالي: "+money(x.balance):"رصيد نقاطك: "+x.points+" نقطة";
+ sendPush([
+  {to:t.username,title:type==="money"?"إيداع وارد":"نقاط واردة",
+   body:"تم إيداع "+label+" في حسابك من "+f.display_name+".\n"+bal(t)},
+  {to:f.username,title:type==="money"?"حوالة صادرة":"تحويل نقاط صادر",
+   body:"تم تحويل "+label+" إلى "+t.display_name+" بنجاح.\n"+bal(f)}
+ ]);
+}
+/* إشعار عمليات ماما: للحساب المستلم/المخصوم منه ولماما نفسها */
+function notifyAdmin(target,field,op,label){
+ const u=DB.users[target],add=op==="add",money_=field==="balance";
+ const bal=money_?"رصيدك الحالي: "+money(u.balance):"رصيد نقاطك: "+u.points+" نقطة";
+ sendPush([
+  {to:target,
+   title:add?(money_?"إيداع وارد":"نقاط واردة"):(money_?"خصم من حسابك":"خصم نقاط"),
+   body:add?"تم إيداع "+label+" في حسابك من ماما.\n"+bal:"تم خصم "+label+" من حسابك بواسطة ماما.\n"+bal},
+  {to:"mama",
+   title:add?"حوالة صادرة":"تم الخصم",
+   body:add?"تم تحويل "+label+" إلى "+u.display_name+" بنجاح.":"تم خصم "+label+" من حساب "+u.display_name+" بنجاح."}
+ ]);
+}
+/* عند الخروج: افصل هذا الجهاز عن الحساب حتى ما توصله إشعاراته */
+async function unlinkPush(){
+ try{
+  if(!sb||!("serviceWorker" in navigator))return;
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(sub)await sb.from("push_subscriptions").update({username:null}).eq("endpoint",sub.endpoint);
+ }catch(e){}
+}
+
 /* الإجراءات */
 const actions={
  async login(){
@@ -839,7 +880,7 @@ const actions={
    const t=newToken();
    await mutate(()=>{DB.sessions[t]=sess});
    token=t;store.set("family_token",t);
-   currentTab="home";currentAdminTab="home";enter();
+   currentTab="home";currentAdminTab="home";enter();silentPush();
   }finally{busy=false;$("loginBtn").disabled=false}
  },
  /* الخروج يتطلب كتابة الرقم السري */
@@ -860,7 +901,7 @@ const actions={
    const real=s.role==="admin"?DB.mama.pin:(DB.users[s.username]||{}).pin;
    if(pin!==String(real)){msg("logoutMsg","الرقم السري غير صحيح",true);return}
    $("logoutOv").classList.add("hidden");
-   const t=token;token="";store.del("family_token");showLogin();
+   unlinkPush();const t=token;token="";store.del("family_token");showLogin();
    try{await mutate(()=>{delete DB.sessions[t]})}catch(e){}
   }finally{busy=false;$("logoutConfirm").disabled=false}
  },
@@ -909,6 +950,7 @@ const actions={
     a[f]-=amount;b[f]+=amount;logAdd({k:"transfer",from:a.username,to:b.username,type:transferType,amount});
    });
    if(r.error){opFail(r.error);msg("transferMsg",r.error,true);return}
+   notifyTransfer(u,to,label,transferType);
    opDone("تم التحويل","تم تحويل "+label+" إلى "+to.display_name);
    $("transferAmount").value="";clearMsg("transferMsg");
   }catch(e){opFail("حدث خطأ، حاول مرة أخرى")}
@@ -976,6 +1018,7 @@ const actions={
     u[field]+=op==="add"?amount:-amount;logAdd({k:"admin",u:target,field,op,amount});
    });
    if(r.error){opFail(r.error);msg("adminMsg",r.error,true);return}
+   notifyAdmin(target,field,op,label);
    if(field==="balance")$(el).value="";
    clearMsg("adminMsg");
    opDone("تمت العملية",(op==="add"?"تمت الزيادة على حساب ":"تم الخصم من حساب ")+name+": "+label);
