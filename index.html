@@ -449,6 +449,39 @@ function iosSteps(){
  nowBtn.classList.add("hidden");
 }
 
+/* فحص سبب عدم توفر التثبيت (يظهر فقط إذا المتصفح ما أرسل خيار التثبيت) */
+async function diagnose(){
+ const why=[];
+ if(location.protocol!=="https:"&&location.hostname!=="localhost")why.push("الموقع لازم يفتح عبر https");
+ try{
+  const r0=await fetch("./manifest.json",{cache:"no-store"});
+  if(!r0.ok)why.push("ملف manifest.json غير موجود على الموقع");
+  else{
+   const m=await r0.json();
+   for(const sz of ["192x192","512x512"]){
+    const ic=(m.icons||[]).find(i=>(i.sizes||"").split(" ").includes(sz));
+    if(!ic){why.push("manifest.json ما فيه أيقونة "+sz);continue}
+    const r=await fetch(new URL(ic.src,location.href),{cache:"no-store"});
+    if(!r.ok)why.push("ملف الأيقونة "+ic.src+" غير موجود على الموقع");
+   }
+   if(!m.start_url)why.push("manifest.json ما فيه start_url");
+   if(!["standalone","fullscreen","minimal-ui"].includes(m.display))why.push("manifest.json لازم display يكون standalone");
+  }
+ }catch(e){why.push("تعذر قراءة manifest.json")}
+ try{
+  if(!("serviceWorker" in navigator))why.push("المتصفح لا يدعم Service Worker");
+  else{
+   const reg=await navigator.serviceWorker.getRegistration();
+   if(!reg)why.push("ملف service-worker.js ما اشتغل (غير موجود أو فيه خطأ)");
+  }
+ }catch(e){}
+ steps.classList.remove("hidden");
+ nowBtn.classList.add("hidden");
+ ov.classList.remove("hidden");
+ if(why.length)steps.innerHTML="⚠️ سبب عدم ظهور التثبيت:<br>• "+why.join("<br>• ");
+ else steps.innerHTML="كل الملفات سليمة، لكن المتصفح ما أرسل خيار التثبيت. غالبًا التطبيق <b>مثبّت أصلًا</b> على هذا الجهاز (افتحه من أيقونته)، أو جرّب Chrome / Edge، أو من قائمة المتصفح ⋮ اختر <b>«تثبيت التطبيق»</b>.";
+}
+
 addEventListener("bipready",()=>{deferred=window.__bip;show()});
 addEventListener("appinstalled",()=>{hide();ib.classList.add("hidden")});
 
@@ -460,7 +493,7 @@ document.getElementById("installLater").onclick=()=>{
 /* زر "تثبيت" داخل النافذة */
 nowBtn.onclick=async()=>{
  if(isIOS){iosSteps();return}
- if(!await installDirect())smallToast("افتح قائمة المتصفح واختر «تثبيت التطبيق»");
+ if(!await installDirect())diagnose();
 };
 
 /* زر التثبيت في صفحة الدخول */
@@ -471,7 +504,7 @@ ib.onclick=async()=>{
   iosSteps();
   return;
  }
- if(!await installDirect())smallToast("التطبيق مثبّت أو المتصفح لا يدعم التثبيت — جرّب من قائمة المتصفح «تثبيت التطبيق»");
+ if(!await installDirect()){try{sessionStorage.removeItem("fb_install_later")}catch(e){}diagnose()}
 };
 
 setTimeout(show,1200);
