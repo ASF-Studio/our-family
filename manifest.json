@@ -1,26 +1,15 @@
 {
-  "id": "./",
   "name": "بنك العائلة",
   "short_name": "بنك العائلة",
-  "description": "إدارة أموال ونقاط العائلة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f3f6f4",
+  "background_color": "#f1f5f2",
   "theme_color": "#176b45",
   "icons": [
-    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
-  ],
-  "shortcuts": [
-    { "name": "تحويل", "short_name": "تحويل", "url": "./#transfer" },
-    { "name": "تحويل النقاط", "short_name": "النقاط", "url": "./#convert" },
-    { "name": "المتجر", "short_name": "المتجر", "url": "./#store" },
-    { "name": "إدارة الحسابات (ماما)", "short_name": "الحسابات", "url": "./#accounts" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
