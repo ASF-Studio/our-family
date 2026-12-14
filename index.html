@@ -57,7 +57,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:10px}.row button{flex:1}
 .loader{width:43px;height:43px;border:4px solid #e3eee7;border-top-color:var(--g);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
 .ok{width:48px;height:48px;border-radius:50%;background:#e5f5e9;color:var(--g);font-size:28px;font-weight:bold;display:grid;place-items:center;margin:0 auto 14px}
-#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#202923;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;max-width:90%;font-size:14px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#202923;color:#fff;padding:12px 18px;border-radius:12px;z-index:40000;max-width:90%;font-size:14px}
 #toast.err{background:#b52e35}
 .money-input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .live b{font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -404,83 +404,76 @@ html,body{overscroll-behavior-y:none}
 <div id="toast" class="hidden"></div>
 
 <script>
-/* نافذة تثبيت التطبيق: تظهر من أول فتح الموقع (قبل تسجيل الدخول) */
+/* نافذة تثبيت التطبيق: أندرويد/كمبيوتر = تثبيت مباشر، آيفون = خطوات */
 (()=>{
 "use strict";
 const ov=document.getElementById("installOverlay");
 const steps=document.getElementById("installSteps");
 const nowBtn=document.getElementById("installNow");
+const ib=document.getElementById("installBtn");
 const ua=navigator.userAgent;
 const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-const isAndroid=/Android/i.test(ua);
 const installed=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 const dismissed=()=>{try{return sessionStorage.getItem("fb_install_later")==="1"}catch(e){return false}};
-let deferred=null;
+let deferred=window.__bip||null;
 
 function show(){
  if(installed()||dismissed())return;
+ if(!isIOS&&!deferred)return; /* أندرويد/كمبيوتر: لا نعرض النافذة إلا إذا التثبيت متاح */
  ov.classList.remove("hidden");
 }
 function hide(){ov.classList.add("hidden")}
 window.__installVisible=()=>!ov.classList.contains("hidden");
 
-/* أندرويد / كروم: النافذة الأصلية */
-if(window.__bip)deferred=window.__bip;
+function smallToast(t){
+ const el=document.getElementById("toast");if(!el)return;
+ el.textContent=t;el.className="";
+ clearTimeout(smallToast.t);smallToast.t=setTimeout(()=>el.classList.add("hidden"),3500);
+}
+
+/* تثبيت مباشر (أندرويد / كروم / إيدج / كمبيوتر) */
+async function installDirect(){
+ const d=deferred||window.__bip;
+ if(!d)return false;
+ deferred=null;window.__bip=null;
+ hide();
+ try{d.prompt();await d.userChoice}catch(e){}
+ return true;
+}
+
+/* خطوات الآيفون فقط */
+function iosSteps(){
+ ov.classList.remove("hidden");
+ steps.innerHTML="١) اضغط زر المشاركة <b>⬆︎</b> في Safari.<br>٢) اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>٣) اضغط <b>«إضافة»</b> أعلى الشاشة.";
+ steps.classList.remove("hidden");
+ nowBtn.classList.add("hidden");
+}
+
 addEventListener("bipready",()=>{deferred=window.__bip;show()});
-addEventListener("appinstalled",hide);
+addEventListener("appinstalled",()=>{hide();ib.classList.add("hidden")});
 
 document.getElementById("installLater").onclick=()=>{
  try{sessionStorage.setItem("fb_install_later","1")}catch(e){}
  hide();
 };
 
+/* زر "تثبيت" داخل النافذة */
 nowBtn.onclick=async()=>{
- if(deferred){
-  deferred.prompt();
-  try{await deferred.userChoice}catch(e){}
-  deferred=null;
-  hide();
-  return;
- }
- if(isIOS){
-  steps.innerHTML="١) اختر <b>«إضافة إلى الشاشة الرئيسية»</b> من القائمة.<br>٢) اضغط <b>«إضافة»</b> أعلى الشاشة.";
-  steps.classList.remove("hidden");
-  nowBtn.textContent="افتح قائمة المشاركة";
-  if(navigator.share){
-   try{await navigator.share({title:"بنك العائلة",url:location.href})}catch(e){}
-  }else{
-   steps.innerHTML="اضغط زر المشاركة <b>⬆︎</b> في Safari، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>، ثم <b>«إضافة»</b>.";
-  }
-  return;
- }
- /* أندرويد/كمبيوتر: المتصفح ما أعطى خيار التثبيت — نفحص السبب */
- const why=[];
- if(location.protocol!=="https:"&&location.hostname!=="localhost")why.push("الموقع لازم يفتح عبر https");
- try{
-  const m=await (await fetch("./manifest.json",{cache:"no-store"})).json();
-  for(const sz of ["192x192","512x512"]){
-   const ic=(m.icons||[]).find(i=>i.sizes===sz);
-   if(!ic){why.push("manifest.json ما فيه أيقونة "+sz);continue}
-   const r=await fetch(ic.src,{cache:"no-store"});
-   if(!r.ok)why.push("ملف الأيقونة "+ic.src+" غير موجود على الموقع");
-  }
- }catch(e){why.push("تعذر قراءة manifest.json")}
- if(why.length)steps.innerHTML="⚠️ سبب عدم ظهور التثبيت:<br>• "+why.join("<br>• ");
- else steps.innerHTML="المتصفح ما أرسل خيار التثبيت. غالبًا التطبيق <b>مثبّت أصلًا</b> على هذا الجهاز، افتحه من أيقونته. أو استخدم Chrome / Edge، أو من قائمة المتصفح اختر <b>«تثبيت التطبيق»</b>.";
- steps.classList.remove("hidden");
+ if(isIOS){iosSteps();return}
+ if(!await installDirect())smallToast("افتح قائمة المتصفح واختر «تثبيت التطبيق»");
 };
 
-/* زر التثبيت في صفحة الدخول: يفتح النافذة دائمًا */
-const ib=document.getElementById("installBtn");
+/* زر التثبيت في صفحة الدخول */
 if(installed())ib.classList.add("hidden");
-ib.onclick=()=>{
- try{sessionStorage.removeItem("fb_install_later")}catch(e){}
- steps.classList.add("hidden");
- ov.classList.remove("hidden");
+ib.onclick=async()=>{
+ if(isIOS){
+  try{sessionStorage.removeItem("fb_install_later")}catch(e){}
+  iosSteps();
+  return;
+ }
+ if(!await installDirect())smallToast("التطبيق مثبّت أو المتصفح لا يدعم التثبيت — جرّب من قائمة المتصفح «تثبيت التطبيق»");
 };
-addEventListener("appinstalled",()=>ib.classList.add("hidden"));
 
-/* نعرض النافذة تلقائيًا بعد فتح الموقع (أي جهاز غير مثبّت) */
 setTimeout(show,1200);
 
 if("serviceWorker" in navigator&&location.protocol==="https:")
